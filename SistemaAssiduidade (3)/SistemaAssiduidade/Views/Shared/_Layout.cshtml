@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Assiduidade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-bg: #1a2332;
+            --sidebar-width: 260px;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+        }
+        body { background: #f1f5f9; font-family: 'Segoe UI', sans-serif; }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            display: flex; flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-brand h5 {
+            color: #fff; font-weight: 700; font-size: 1rem;
+            margin: 0; letter-spacing: 0.02em;
+        }
+        .sidebar-brand small { color: rgba(255,255,255,0.45); font-size: 0.75rem; }
+        .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+        .sidebar-section {
+            padding: 0.5rem 1.25rem 0.25rem;
+            font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.35);
+        }
+        .sidebar-nav .nav-link {
+            color: rgba(255,255,255,0.65);
+            padding: 0.55rem 1.25rem;
+            border-radius: 0;
+            display: flex; align-items: center; gap: 0.7rem;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+        }
+        .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active {
+            color: #fff;
+            background: rgba(255,255,255,0.08);
+        }
+        .sidebar-nav .nav-link.active { border-left: 3px solid var(--accent); }
+        .sidebar-nav .nav-link i { width: 1.1rem; text-align: center; }
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-footer .user-name { color: #fff; font-size: 0.85rem; font-weight: 600; }
+        .sidebar-footer .user-role {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .page-header { margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0; }
+        .page-header p { color: #64748b; margin: 0.25rem 0 0; font-size: 0.875rem; }
+        .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.07); border-radius: 0.75rem; }
+        .card-header { background: #fff; border-bottom: 1px solid #f1f5f9; border-radius: 0.75rem 0.75rem 0 0 !important; }
+        .stat-card { background: #fff; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+        .stat-card .stat-number { font-size: 2rem; font-weight: 800; color: #1e293b; }
+        .stat-card .stat-label { color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-card .stat-icon { width: 48px; height: 48px; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .badge-presente { background: #dcfce7; color: #166534; }
+        .badge-falta { background: #fee2e2; color: #991b1b; }
+        .btn-primary { background: var(--accent); border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+        .table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 600; }
+        .alert { border-radius: 0.5rem; }
+        @@media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <div style="background:var(--accent);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-mortarboard-fill text-white" style="font-size:1rem;"></i>
+                    </div>
+                    <div>
+                        <h5>SistemaEscolar</h5>
+                        <small>Assiduidade</small>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-section">Principal</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "active" : "")"
+                       href="@Url.Action("Dashboard","Admin")">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <div class="sidebar-section mt-2">Gestão</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Professor") == true) && ViewContext.RouteData.Values["action"]?.ToString() != "AtribuirProfessor" ? "active" : "")"
+                       href="@Url.Action("Professores","Admin")">
+                        <i class="bi bi-person-badge"></i> Professores
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Aluno") == true ? "active" : "")"
+                       href="@Url.Action("Alunos","Admin")">
+                        <i class="bi bi-people"></i> Alunos
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Turma") == true && ViewContext.RouteData.Values["action"]?.ToString() != "AtribuirProfessor" ? "active" : "")"
+                       href="@Url.Action("Turmas","Admin")">
+                        <i class="bi bi-collection"></i> Turmas
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Curso") == true ? "active" : "")"
+                       href="@Url.Action("Cursos","Admin")">
+                        <i class="bi bi-book"></i> Cursos
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Disciplina") == true ? "active" : "")"
+                       href="@Url.Action("Disciplinas","Admin")">
+                        <i class="bi bi-journal-bookmark"></i> Disciplinas
+                    </a>
+                    <div class="sidebar-section mt-2">Operações</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "AtribuirProfessor" ? "active" : "")"
+                       href="@Url.Action("AtribuirProfessor","Admin")">
+                        <i class="bi bi-calendar-check"></i> Atribuir Professor
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Relatorio") == true ? "active" : "")"
+                       href="@Url.Action("Relatorios","Admin")">
+                        <i class="bi bi-bar-chart"></i> Relatórios
+                    </a>
+                    <div class="sidebar-section mt-2">Sistema</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Administradores" ? "active" : "")"
+                       href="@Url.Action("Administradores","Admin")">
+                        <i class="bi bi-shield-lock"></i> Administradores
+                    </a>
+                }
+                else
+                {
+                    <div class="sidebar-section">Principal</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                       href="@Url.Action("Dashboard","Professor")">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <div class="sidebar-section mt-2">Presença</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Historico" ? "active" : "")"
+                       href="@Url.Action("Historico","Professor")">
+                        <i class="bi bi-clock-history"></i> Histórico
+                    </a>
+                }
+            </nav>
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center gap-2">
+                    <div style="background:rgba(255,255,255,0.1);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-person-fill text-white"></i>
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="user-name text-truncate">@User.Identity!.Name</div>
+                        <div class="user-role">@(User.IsInRole("Admin") ? "Administrador" : "Professor")</div>
+                    </div>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm p-1" style="background:transparent;border:none;" title="Sair">
+                            <i class="bi bi-box-arrow-right text-white" style="font-size:1.1rem;opacity:0.6;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    }
+
+    <main class="@(User.Identity?.IsAuthenticated ?? false ? "main-content" : "")">
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>@TempData["Sucesso"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>@TempData["Erro"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

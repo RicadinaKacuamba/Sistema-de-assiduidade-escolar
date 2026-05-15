@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Relatórios";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-bar-chart me-2 text-primary"></i>Relatórios de Assiduidade</h1>
+    <p>Consulte o histórico de presença por turma e período.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-bold">Filtrar Relatório</h6>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="RelatorioTurma" method="get">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Turma</label>
+                        <select name="turmaId" asp-items="ViewBag.Turmas" class="form-select" required>
+                            <option value="">— Selecione uma turma —</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Data Início</label>
+                        <input type="date" name="dataInicio" class="form-control"
+                               value="@DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Data Fim</label>
+                        <input type="date" name="dataFim" class="form-control"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Gerar Relatório
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

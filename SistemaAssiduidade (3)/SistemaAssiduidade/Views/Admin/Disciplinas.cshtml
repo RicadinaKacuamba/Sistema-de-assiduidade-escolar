@@ -1,0 +1,95 @@
+@model IEnumerable<Disciplina>
+@{
+    ViewData["Title"] = "Disciplinas";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-journal-bookmark me-2 text-success"></i>Disciplinas</h1>
+        <p>Gerencie as disciplinas e seus vínculos com cursos.</p>
+    </div>
+    <a asp-action="CriarDisciplina" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Nova Disciplina
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="px-4 py-3">Disciplina</th>
+                    <th>Curso</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th class="text-end px-4">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var disc in Model)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:36px;height:36px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-journal-bookmark" style="color:#16a34a;"></i>
+                                </div>
+                                <span class="fw-bold">@disc.Nome</span>
+                            </div>
+                        </td>
+                        <td class="align-middle">
+                            @if (disc.Curso != null)
+                            {
+                                <span class="badge" style="background:#ede9fe;color:#7c3aed;">@disc.Curso.Nome</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Geral</span>
+                            }
+                        </td>
+                        <td class="align-middle text-muted small">@(disc.Descricao ?? "—")</td>
+                        <td class="align-middle">
+                            @if (disc.Ativo)
+                            {
+                                <span class="badge bg-success">Ativa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inativa</span>
+                            }
+                        </td>
+                        <td class="align-middle text-end px-4">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a asp-action="EditarDisciplina" asp-route-id="@disc.Id" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (disc.Ativo)
+                                {
+                                    <form asp-action="ExcluirDisciplina" asp-route-id="@disc.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Desativar a disciplina \'@disc.Nome\'?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-slash-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-bookmark" style="font-size:2rem;opacity:0.3;"></i>
+                            <p class="mt-2 mb-0">Nenhuma disciplina cadastrada.</p>
+                            <a asp-action="CriarDisciplina" class="btn btn-sm btn-primary mt-3">
+                                <i class="bi bi-plus-lg me-1"></i>Criar primeira disciplina
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

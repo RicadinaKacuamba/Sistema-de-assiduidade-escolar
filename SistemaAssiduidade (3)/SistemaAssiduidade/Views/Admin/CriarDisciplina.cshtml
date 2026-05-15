@@ -1,0 +1,54 @@
+@model CriarDisciplinaViewModel
+@{
+    ViewData["Title"] = "Nova Disciplina";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-journal-plus me-2 text-success"></i>Nova Disciplina</h1>
+    <p>Cadastre uma nova disciplina no sistema.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="CriarDisciplina" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label fw-semibold"></label>
+                        <input asp-for="Nome" class="form-control" placeholder="Ex: Matemática, Português, Algoritmos..." />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CursoId" class="form-label fw-semibold"></label>
+                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" class="form-select">
+                            <option value="">— Geral (todos os cursos) —</option>
+                        </select>
+                        <div class="form-text">Deixe em branco para uma disciplina compartilhada entre todos os cursos.</div>
+                        <span asp-validation-for="CursoId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Descricao" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Descricao" class="form-control" rows="3"
+                                  placeholder="Descrição opcional da disciplina..."></textarea>
+                        <span asp-validation-for="Descricao" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-check-lg me-1"></i>Criar Disciplina
+                        </button>
+                        <a asp-action="Disciplinas" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

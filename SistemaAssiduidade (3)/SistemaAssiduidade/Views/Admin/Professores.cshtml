@@ -1,0 +1,81 @@
+@model IEnumerable<Professor>
+@{
+    ViewData["Title"] = "Professores";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-person-badge me-2 text-primary"></i>Professores</h1>
+        <p>Gerencie os professores cadastrados no sistema.</p>
+    </div>
+    <a asp-action="CriarProfessor" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Novo Professor
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="px-4 py-3">Nome</th>
+                    <th>Login</th>
+                    <th>E-mail</th>
+                    <th>Status</th>
+                    <th class="text-end px-4">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var prof in Model)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:36px;height:36px;background:#dbeafe;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-person-fill" style="color:#2563eb;"></i>
+                                </div>
+                                <span class="fw-semibold">@prof.Nome</span>
+                            </div>
+                        </td>
+                        <td class="align-middle"><code>@prof.Login</code></td>
+                        <td class="align-middle text-muted">@(prof.Email ?? "—")</td>
+                        <td class="align-middle">
+                            @if (prof.Ativo)
+                            {
+                                <span class="badge badge-presente px-3 py-2 rounded-pill">Ativo</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-falta px-3 py-2 rounded-pill">Inativo</span>
+                            }
+                        </td>
+                        <td class="align-middle text-end px-4">
+                            <a asp-action="EditarProfessor" asp-route-id="@prof.Id" class="btn btn-sm btn-outline-secondary me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            @if (prof.Ativo)
+                            {
+                                <form asp-action="ExcluirProfessor" asp-route-id="@prof.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Desativar o professor @prof.Nome?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-person-x"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-person-badge" style="font-size:2rem;opacity:0.3;"></i>
+                            <p class="mt-2 mb-0">Nenhum professor cadastrado.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

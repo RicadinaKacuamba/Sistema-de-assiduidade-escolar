@@ -1,0 +1,143 @@
+@model AtribuirProfessorTurmaViewModel
+@{
+    ViewData["Title"] = "Atribuir Professor à Turma";
+    var atribuicoes = ViewBag.Atribuicoes as List<ProfessorTurma> ?? new();
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-calendar-check me-2 text-info"></i>Atribuir Professor à Turma</h1>
+    <p>Defina qual professor é responsável por cada turma e disciplina em cada dia.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-bold">Nova Atribuição</h6>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="AtribuirProfessor" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProfessorId" class="form-label fw-semibold">Professor</label>
+                        <select asp-for="ProfessorId" asp-items="ViewBag.Professores" class="form-select">
+                            <option value="">— Selecione o professor —</option>
+                        </select>
+                        <span asp-validation-for="ProfessorId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TurmaId" class="form-label fw-semibold">Turma</label>
+                        <select asp-for="TurmaId" asp-items="ViewBag.Turmas" class="form-select">
+                            <option value="">— Selecione a turma —</option>
+                        </select>
+                        <span asp-validation-for="TurmaId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DisciplinaId" class="form-label fw-semibold">
+                            Disciplina <span class="text-muted fw-normal">(opcional)</span>
+                        </label>
+                        <select asp-for="DisciplinaId" asp-items="ViewBag.Disciplinas" class="form-select">
+                            <option value="">— Sem disciplina específica —</option>
+                        </select>
+                        <div class="form-text">Selecione a disciplina que será ministrada nesta aula.</div>
+                        <span asp-validation-for="DisciplinaId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Data" class="form-label fw-semibold"></label>
+                        <input asp-for="Data" class="form-control" type="date" />
+                        <span asp-validation-for="Data" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-calendar-plus me-1"></i>Atribuir Professor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-bold">Atribuições Recentes (7 dias)</h6>
+                <span class="badge bg-secondary">@atribuicoes.Count</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Professor</th>
+                            <th>Turma</th>
+                            <th>Disciplina</th>
+                            <th>Data</th>
+                            <th class="text-end px-4">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var at in atribuicoes)
+                        {
+                            <tr>
+                                <td class="px-4 py-3 fw-semibold">@at.Professor?.Nome</td>
+                                <td class="align-middle">
+                                    <span class="badge" style="background:#fef3c7;color:#92400e;">
+                                        @at.Turma?.Curso?.Nome @at.Turma?.Nome
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    @if (at.Disciplina != null)
+                                    {
+                                        <span class="badge" style="background:#dcfce7;color:#166534;">@at.Disciplina.Nome</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                                <td class="align-middle text-muted" style="font-size:0.85rem;">
+                                    @at.Data.ToString("dd/MM/yyyy")
+                                    @if (at.Data.Date == DateTime.Today)
+                                    {
+                                        <span class="badge bg-success ms-1">hoje</span>
+                                    }
+                                </td>
+                                <td class="align-middle text-end px-4">
+                                    @if (at.Data.Date >= DateTime.Today)
+                                    {
+                                        <form asp-action="RemoverAtribuicao" asp-route-id="@at.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Remover esta atribuição?')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!atribuicoes.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Nenhuma atribuição recente.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        document.querySelector('[name="Data"]').valueAsDate = new Date();
+    </script>
+}

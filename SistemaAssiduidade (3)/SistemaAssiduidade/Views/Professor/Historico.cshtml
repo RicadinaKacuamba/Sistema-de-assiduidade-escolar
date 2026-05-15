@@ -1,0 +1,88 @@
+@model IEnumerable<Presenca>
+@{
+    ViewData["Title"] = "Histórico de Presenças";
+    var mes = (int)ViewBag.Mes;
+    var ano = (int)ViewBag.Ano;
+    var nomesMes = System.Globalization.CultureInfo.GetCultureInfo("pt-BR").DateTimeFormat.MonthNames;
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-clock-history me-2 text-primary"></i>Histórico de Presenças</h1>
+        <p>@nomesMes[mes - 1].ToUpper() / @ano</p>
+    </div>
+    <div class="d-flex gap-2">
+        @{
+            var mesAnterior = mes == 1 ? 12 : mes - 1;
+            var anoAnterior = mes == 1 ? ano - 1 : ano;
+            var mesSeguinte = mes == 12 ? 1 : mes + 1;
+            var anoSeguinte = mes == 12 ? ano + 1 : ano;
+        }
+        <a asp-action="Historico" asp-route-mes="@mesAnterior" asp-route-ano="@anoAnterior" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-chevron-left"></i> Anterior
+        </a>
+        <a asp-action="Historico" asp-route-mes="@mesSeguinte" asp-route-ano="@anoSeguinte" class="btn btn-outline-secondary btn-sm">
+            Próximo <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+</div>
+
+@{
+    var gruposDias = Model.GroupBy(p => p.Data.Date).OrderByDescending(g => g.Key);
+}
+
+@if (!gruposDias.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-calendar-x" style="font-size:2.5rem;opacity:0.3;"></i>
+            <p class="mt-2">Nenhuma presença registrada neste mês.</p>
+        </div>
+    </div>
+}
+
+@foreach (var dia in gruposDias)
+{
+    var presentes = dia.Count(p => p.Presente);
+    var faltas = dia.Count(p => !p.Presente);
+    var turma = dia.First().Turma;
+
+    <div class="card mb-3">
+        <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="mb-0 fw-bold">
+                    @dia.Key.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))
+                </h6>
+                <small class="text-muted">@turma?.Curso?.Nome @turma?.Nome</small>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge badge-presente px-3 py-2 rounded-pill">
+                    <i class="bi bi-check-circle me-1"></i>@presentes presentes
+                </span>
+                @if (faltas > 0)
+                {
+                    <span class="badge badge-falta px-3 py-2 rounded-pill">
+                        <i class="bi bi-x-circle me-1"></i>@faltas falta(s)
+                    </span>
+                }
+            </div>
+        </div>
+        @{
+            var faltosos = dia.Where(p => !p.Presente).ToList();
+        }
+        @if (faltosos.Any())
+        {
+            <div class="card-body pt-2 pb-3">
+                <small class="text-muted fw-semibold">AUSENTES:</small>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var f in faltosos)
+                    {
+                        <span class="badge badge-falta px-3 py-2">
+                            @f.Aluno?.Nome
+                        </span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

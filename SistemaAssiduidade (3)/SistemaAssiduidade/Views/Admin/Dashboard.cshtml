@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h1>
+    <p>Bem-vindo, @User.Identity!.Name! Hoje é @DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR")).</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:#dbeafe;color:#2563eb;"><i class="bi bi-person-badge"></i></div>
+                <span class="badge bg-primary bg-opacity-10 text-primary" style="font-size:0.7rem;">ATIVOS</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalProfessores</div>
+            <div class="stat-label">Professores</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-people"></i></div>
+                <span class="badge" style="background:#dcfce7;color:#16a34a;font-size:0.7rem;">MATRICULADOS</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalAlunos</div>
+            <div class="stat-label">Alunos</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-collection"></i></div>
+                <span class="badge" style="background:#fef3c7;color:#d97706;font-size:0.7rem;">TURMAS</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalTurmas</div>
+            <div class="stat-label">Turmas</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon" style="background:#ede9fe;color:#7c3aed;"><i class="bi bi-book"></i></div>
+                <span class="badge" style="background:#ede9fe;color:#7c3aed;font-size:0.7rem;">CURSOS</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalCursos</div>
+            <div class="stat-label">Cursos</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+                <h6 class="mb-0 fw-bold">Ações Rápidas</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="@Url.Action("CriarProfessor","Admin")" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-1">
+                            <i class="bi bi-person-plus" style="font-size:1.5rem;"></i>
+                            <small>Novo Professor</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="@Url.Action("CriarAluno","Admin")" class="btn btn-outline-success w-100 py-3 d-flex flex-column align-items-center gap-1">
+                            <i class="bi bi-person-plus-fill" style="font-size:1.5rem;"></i>
+                            <small>Novo Aluno</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="@Url.Action("CriarTurma","Admin")" class="btn btn-outline-warning w-100 py-3 d-flex flex-column align-items-center gap-1">
+                            <i class="bi bi-plus-square" style="font-size:1.5rem;"></i>
+                            <small>Nova Turma</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="@Url.Action("AtribuirProfessor","Admin")" class="btn btn-outline-info w-100 py-3 d-flex flex-column align-items-center gap-1">
+                            <i class="bi bi-calendar-check" style="font-size:1.5rem;"></i>
+                            <small>Atribuir Professor</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+                <h6 class="mb-0 fw-bold">Status de Hoje</h6>
+                <span class="badge bg-primary">@DateTime.Today.ToString("dd/MM/yyyy")</span>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3" style="background:#f1f5f9;">
+                    <div style="width:48px;height:48px;background:#dbeafe;border-radius:0.5rem;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-check-circle-fill" style="color:#2563eb;font-size:1.25rem;"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold" style="font-size:1.5rem;">@ViewBag.PresencasHoje</div>
+                        <div class="text-muted" style="font-size:0.8rem;">Turmas com presença marcada hoje</div>
+                    </div>
+                </div>
+                <a href="@Url.Action("Relatorios","Admin")" class="btn btn-sm btn-outline-secondary w-100">
+                    <i class="bi bi-bar-chart me-1"></i>Ver Relatórios Completos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

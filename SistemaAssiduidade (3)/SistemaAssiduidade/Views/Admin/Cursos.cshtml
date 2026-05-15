@@ -1,0 +1,51 @@
+@model IEnumerable<Curso>
+@{
+    ViewData["Title"] = "Cursos";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-book me-2" style="color:#7c3aed;"></i>Cursos</h1>
+        <p>Gerencie os cursos disponíveis.</p>
+    </div>
+    <a asp-action="CriarCurso" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Novo Curso
+    </a>
+</div>
+
+<div class="row g-3">
+    @foreach (var curso in Model)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div style="width:48px;height:48px;background:#ede9fe;border-radius:0.5rem;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-book" style="color:#7c3aed;font-size:1.25rem;"></i>
+                        </div>
+                        <a asp-action="EditarCurso" asp-route-id="@curso.Id" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </div>
+                    <h6 class="fw-bold mb-1">@curso.Nome</h6>
+                    <p class="text-muted small mb-2">@(curso.Descricao ?? "Sem descrição")</p>
+                    <span class="badge" style="background:#ede9fe;color:#7c3aed;">
+                        @curso.Turmas.Count turma(s)
+                    </span>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5 text-muted">
+                    <i class="bi bi-book" style="font-size:2.5rem;opacity:0.3;"></i>
+                    <p class="mt-2 mb-0">Nenhum curso cadastrado.</p>
+                    <a asp-action="CriarCurso" class="btn btn-primary btn-sm mt-3">Criar Primeiro Curso</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

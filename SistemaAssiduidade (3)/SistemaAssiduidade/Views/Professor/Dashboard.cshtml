@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Dashboard do Professor";
+    var turmasHoje = ViewBag.TurmasHoje as List<(SistemaAssiduidade.Models.ProfessorTurma pt, bool jaMarcada, int totalAlunos)>
+        ?? new List<(SistemaAssiduidade.Models.ProfessorTurma, bool, int)>();
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2 me-2 text-primary"></i>Meu Dashboard</h1>
+    <p>Bem-vindo, Professor(a) @User.Identity!.Name! Hoje é @DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR")).</p>
+</div>
+
+@if (!turmasHoje.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-calendar-x" style="font-size:3rem;color:#94a3b8;"></i>
+            <h5 class="mt-3 text-muted">Nenhuma turma atribuída para hoje.</h5>
+            <p class="text-muted small">Entre em contato com o administrador para receber uma atribuição.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:#dbeafe;color:#2563eb;">
+                        <i class="bi bi-collection"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@turmasHoje.Count</div>
+                        <div class="stat-label">Turma(s) hoje</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:#dcfce7;color:#16a34a;">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@turmasHoje.Count(t => t.jaMarcada)</div>
+                        <div class="stat-label">Presença(s) marcada(s)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:#fee2e2;color:#dc2626;">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@ViewBag.FaltasHoje</div>
+                        <div class="stat-label">Falta(s) registrada(s)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h6 class="fw-bold text-muted mb-3" style="text-transform:uppercase;letter-spacing:0.05em;font-size:0.75rem;">
+        TURMAS DE HOJE
+    </h6>
+
+    <div class="row g-3">
+        @foreach (var (pt, jaMarcada, totalAlunos) in turmasHoje)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100" style="border: 2px solid @(jaMarcada ? "#dcfce7" : "#dbeafe");">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-1">@pt.Turma?.Curso?.Nome @pt.Turma?.Nome</h5>
+                                <span class="text-muted small">@totalAlunos aluno(s)</span>
+                            </div>
+                            @if (jaMarcada)
+                            {
+                                <span class="badge badge-presente px-3 py-2 rounded-pill">
+                                    <i class="bi bi-check-circle me-1"></i>Marcada
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge" style="background:#dbeafe;color:#1e40af;" class="px-3 py-2 rounded-pill">
+                                    Pendente
+                                </span>
+                            }
+                        </div>
+
+                        @if (!jaMarcada)
+                        {
+                            <a asp-action="MarcarPresenca" asp-route-turmaId="@pt.TurmaId"
+                               class="btn btn-primary w-100">
+                                <i class="bi bi-clipboard-check me-1"></i>Marcar Presença
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-action="MarcarPresenca" asp-route-turmaId="@pt.TurmaId"
+                               class="btn btn-outline-success w-100">
+                                <i class="bi bi-eye me-1"></i>Ver Presença
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

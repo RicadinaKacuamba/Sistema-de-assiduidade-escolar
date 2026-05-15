@@ -1,0 +1,54 @@
+@model CriarProfessorViewModel
+@{
+    ViewData["Title"] = "Novo Professor";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-person-plus me-2 text-primary"></i>Novo Professor</h1>
+    <p>Preencha os dados para cadastrar um novo professor.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="CriarProfessor" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label fw-semibold"></label>
+                        <input asp-for="Nome" class="form-control" placeholder="Nome completo do professor" />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Login" class="form-label fw-semibold"></label>
+                        <input asp-for="Login" class="form-control" placeholder="Login para acesso ao sistema" />
+                        <span asp-validation-for="Login" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="email@escola.edu.br" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Senha" class="form-label fw-semibold"></label>
+                        <input asp-for="Senha" class="form-control" placeholder="Senha de acesso" />
+                        <span asp-validation-for="Senha" class="text-danger small"></span>
+                        <div class="form-text">Mínimo de 4 caracteres.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>Cadastrar Professor
+                        </button>
+                        <a asp-action="Professores" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
