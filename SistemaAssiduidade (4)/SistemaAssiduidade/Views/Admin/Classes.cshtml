@@ -1,0 +1,135 @@
+@model IEnumerable<Classe>
+@{
+    ViewData["Title"] = "Classes";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-layers me-2 text-primary"></i>Classes</h1>
+        <p>Gerencie as classes escolares da 1ª à 13ª. Classes 10ª–13ª podem ser vinculadas a um curso.</p>
+    </div>
+    <a asp-action="CriarClasse" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Nova Classe
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-bold">1ª a 9ª Classe — Ensino Básico</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Classe</th>
+                            <th>Alunos</th>
+                            <th>Turmas</th>
+                            <th class="text-end px-4">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var classe in Model.Where(c => c.Numero <= 9).OrderBy(c => c.Numero))
+                        {
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width:36px;height:36px;background:#dbeafe;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                            <span style="color:#2563eb;font-weight:700;font-size:0.8rem;">@classe.Numero</span>
+                                        </div>
+                                        <span class="fw-bold">@classe.Nome</span>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="fw-semibold">@classe.Alunos.Count</span>
+                                    <span class="text-muted small"> aluno(s)</span>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="fw-semibold">@classe.Turmas.Count</span>
+                                    <span class="text-muted small"> turma(s)</span>
+                                </td>
+                                <td class="align-middle text-end px-4">
+                                    <a asp-action="EditarClasse" asp-route-id="@classe.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(c => c.Numero <= 9))
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Nenhuma classe básica cadastrada.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-bold">10ª a 13ª Classe — Ensino Técnico</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Classe</th>
+                            <th>Curso</th>
+                            <th>Alunos</th>
+                            <th>Turmas</th>
+                            <th class="text-end px-4">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var classe in Model.Where(c => c.Numero >= 10).OrderBy(c => c.Numero))
+                        {
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width:36px;height:36px;background:#fef3c7;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                            <span style="color:#d97706;font-weight:700;font-size:0.75rem;">@classe.Numero</span>
+                                        </div>
+                                        <span class="fw-bold">@classe.Nome</span>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    @if (classe.Curso != null)
+                                    {
+                                        <span class="badge" style="background:#ede9fe;color:#7c3aed;">@classe.Curso.Nome</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                                <td class="align-middle">
+                                    <span class="fw-semibold">@classe.Alunos.Count</span>
+                                    <span class="text-muted small"> aluno(s)</span>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="fw-semibold">@classe.Turmas.Count</span>
+                                    <span class="text-muted small"> turma(s)</span>
+                                </td>
+                                <td class="align-middle text-end px-4">
+                                    <a asp-action="EditarClasse" asp-route-id="@classe.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(c => c.Numero >= 10))
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Nenhuma classe técnica cadastrada.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

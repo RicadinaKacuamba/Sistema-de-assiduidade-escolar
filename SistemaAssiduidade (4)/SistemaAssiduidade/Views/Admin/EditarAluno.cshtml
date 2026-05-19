@@ -1,0 +1,61 @@
+@model Aluno
+@{
+    ViewData["Title"] = "Editar Aluno";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square me-2 text-success"></i>Editar Aluno</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="EditarAluno" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label fw-semibold"></label>
+                        <input asp-for="Nome" class="form-control" />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Matricula" class="form-label fw-semibold"></label>
+                        <input asp-for="Matricula" class="form-control" />
+                        <span asp-validation-for="Matricula" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ClasseId" class="form-label fw-semibold">Classe</label>
+                        <select asp-for="ClasseId" asp-items="ViewBag.Classes" class="form-select">
+                            <option value="">— Sem classe —</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TurmaId" class="form-label fw-semibold">Turma</label>
+                        <select asp-for="TurmaId" asp-items="ViewBag.Turmas" class="form-select">
+                            <option value="">— Sem turma —</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input asp-for="Ativo" class="form-check-input" role="switch" />
+                            <label asp-for="Ativo" class="form-check-label fw-semibold">Ativo</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>Salvar Alterações
+                        </button>
+                        <a asp-action="Alunos" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

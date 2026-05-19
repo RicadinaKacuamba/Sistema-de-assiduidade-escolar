@@ -1,0 +1,81 @@
+@model CriarClasseViewModel
+@{
+    ViewData["Title"] = "Nova Classe";
+    var classesSelecionaveis = ViewBag.ClassesDisponiveis as List<int> ?? new List<int>();
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-layers me-2 text-primary"></i>Nova Classe</h1>
+    <p>Cadastre uma nova classe. Classes de 1ª a 9ª não possuem vínculo com curso.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="CriarClasse" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Numero" class="form-label fw-semibold">Classe</label>
+                        <select asp-for="Numero" class="form-select" id="selectNumero">
+                            <option value="">— Selecione a classe —</option>
+                            @foreach (var num in classesSelecionaveis)
+                            {
+                                <option value="@num">@Classe.GetNome(num)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Numero" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4" id="cursoSection" style="display:none;">
+                        <label asp-for="CursoId" class="form-label fw-semibold"></label>
+                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" class="form-select">
+                            <option value="">— Sem curso específico —</option>
+                        </select>
+                        <div class="form-text">Apenas classes de 10ª a 13ª podem ser vinculadas a um curso.</div>
+                        <span asp-validation-for="CursoId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="alert alert-info py-2 mb-4" id="infoBasica">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Classes de 1ª a 9ª não são vinculadas a nenhum curso.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-check-lg me-1"></i>Criar Classe
+                        </button>
+                        <a asp-action="Classes" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        const selectNumero = document.getElementById('selectNumero');
+        const cursoSection = document.getElementById('cursoSection');
+        const infoBasica = document.getElementById('infoBasica');
+
+        function atualizarVisibilidade() {
+            const num = parseInt(selectNumero.value);
+            if (num >= 10) {
+                cursoSection.style.display = '';
+                infoBasica.style.display = 'none';
+            } else if (num >= 1) {
+                cursoSection.style.display = 'none';
+                infoBasica.style.display = '';
+            } else {
+                cursoSection.style.display = 'none';
+                infoBasica.style.display = 'none';
+            }
+        }
+
+        selectNumero.addEventListener('change', atualizarVisibilidade);
+        atualizarVisibilidade();
+    </script>
+}
