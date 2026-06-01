@@ -1,7 +1,8 @@
-@model Turma
+@model CriarTurmaViewModel
 @{
     ViewData["Title"] = "Nova Turma";
-    var nomesDisponiveis = ViewBag.NomesDisponiveis as string[] ?? Array.Empty<string>();
+    var classesJson = ViewBag.ClassesJson as string ?? "[]";
+    var cursosJson  = ViewBag.CursosJson  as string ?? "[]";
 }
 
 <div class="page-header">
@@ -12,43 +13,65 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-body p-4">
-                <form asp-action="CriarTurma" method="post">
+                <form asp-action="CriarTurma" method="post" id="formTurma">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
 
                     <div class="mb-3">
-                        <label asp-for="CursoId" class="form-label fw-semibold">Curso</label>
-                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" class="form-select">
-                            <option value="">— Selecione o curso —</option>
-                        </select>
-                        <span asp-validation-for="CursoId" class="text-danger small"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="ClasseId" class="form-label fw-semibold">Classe (opcional)</label>
-                        <select asp-for="ClasseId" asp-items="ViewBag.Classes" class="form-select">
-                            <option value="">— Sem classe específica —</option>
+                        <label asp-for="ClasseId" class="form-label fw-semibold">Classe <span class="text-danger">*</span></label>
+                        <select asp-for="ClasseId" asp-items="ViewBag.Classes" id="selectClasse" class="form-select">
+                            <option value="">— Selecione a classe —</option>
                         </select>
                         <span asp-validation-for="ClasseId" class="text-danger small"></span>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Nome" class="form-label fw-semibold">Turma</label>
-                        <select asp-for="Nome" class="form-select">
-                            <option value="">— Selecione a turma —</option>
-                            @foreach (var nome in nomesDisponiveis)
-                            {
-                                <option value="@nome">@nome</option>
-                            }
+
+                    <div id="secaoCurso" class="mb-3" style="display:none">
+                        <label asp-for="CursoId" class="form-label fw-semibold">Curso <span class="text-danger">*</span></label>
+                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" id="selectCurso" class="form-select">
+                            <option value="">— Selecione o curso —</option>
                         </select>
-                        <span asp-validation-for="Nome" class="text-danger small"></span>
-                        <div class="form-text">Exemplo: "Informática 1A", "Administração 2B"</div>
+                        <span asp-validation-for="CursoId" class="text-danger small"></span>
+                        <div class="form-text">Obrigatório para classes 10ª a 13ª.</div>
                     </div>
+
+                    <div id="secaoLetra" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold">Letra da Turma <span class="text-danger">*</span></label>
+                        <select id="selectLetra" class="form-select">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                            <option value="F">F</option>
+                            <option value="G">G</option>
+                            <option value="H">H</option>
+                            <option value="I">I</option>
+                            <option value="J">J</option>
+                        </select>
+                    </div>
+
+                    <div id="secaoNumero" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold">Número da Turma <span class="text-danger">*</span></label>
+                        <input type="number" id="inputNumero" class="form-control" min="1" max="20" value="1" />
+                    </div>
+
+                    <div id="secaoPreview" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold text-muted small">Código gerado</label>
+                        <div class="alert alert-info py-2 mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-tag-fill"></i>
+                            <strong id="previewNome" class="fs-5">—</strong>
+                        </div>
+                    </div>
+
+                    <input type="hidden" asp-for="Nome" id="inputNome" />
+
                     <div class="mb-4">
-                        <label asp-for="AnoLetivo" class="form-label fw-semibold"></label>
+                        <label asp-for="AnoLetivo" class="form-label fw-semibold">Ano Letivo</label>
                         <input asp-for="AnoLetivo" class="form-control" type="number" min="2020" max="2099" />
                         <span asp-validation-for="AnoLetivo" class="text-danger small"></span>
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary px-4">
+                        <button type="submit" class="btn btn-primary px-4" id="btnSubmit" disabled>
                             <i class="bi bi-check-lg me-1"></i>Criar Turma
                         </button>
                         <a asp-action="Turmas" class="btn btn-outline-secondary">Cancelar</a>
@@ -57,8 +80,121 @@
             </div>
         </div>
     </div>
+
+    <div class="col-lg-5 offset-lg-1">
+        <div class="card border-info">
+            <div class="card-header bg-info bg-opacity-10 text-info fw-semibold">
+                <i class="bi bi-info-circle me-1"></i>Regras de nomenclatura
+            </div>
+            <div class="card-body">
+                <h6 class="fw-bold">1ª a 9ª Classe</h6>
+                <p class="text-muted small mb-2">Curso opcional. Código = letra simples.</p>
+                <div class="d-flex gap-1 mb-3">
+                    <span class="badge bg-secondary">A</span>
+                    <span class="badge bg-secondary">B</span>
+                    <span class="badge bg-secondary">C</span>
+                    <span class="text-muted small align-self-center">…</span>
+                </div>
+                <hr class="my-2" />
+                <h6 class="fw-bold">10ª a 13ª Classe</h6>
+                <p class="text-muted small mb-1">Curso obrigatório. Código gerado:</p>
+                <code class="d-block bg-light p-1 rounded mb-2 small">{Classe}ª{AbrevCurso}{Nº}</code>
+                <p class="text-muted small mb-1 fw-semibold">Abreviações:</p>
+                <ul class="mb-0 small text-muted ps-3" id="listaAbrev" style="max-height:160px;overflow-y:auto"></ul>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
-    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+<script>
+    const classesData = @Html.Raw(classesJson);
+    const cursosData  = @Html.Raw(cursosJson);
+
+    const selectClasse = document.getElementById('selectClasse');
+    const selectCurso  = document.getElementById('selectCurso');
+    const selectLetra  = document.getElementById('selectLetra');
+    const inputNumero  = document.getElementById('inputNumero');
+    const inputNome    = document.getElementById('inputNome');
+    const previewNome  = document.getElementById('previewNome');
+    const btnSubmit    = document.getElementById('btnSubmit');
+
+    const secaoCurso   = document.getElementById('secaoCurso');
+    const secaoLetra   = document.getElementById('secaoLetra');
+    const secaoNumero  = document.getElementById('secaoNumero');
+    const secaoPreview = document.getElementById('secaoPreview');
+
+    function getClasseNumero() {
+        const id = parseInt(selectClasse.value);
+        const c  = classesData.find(x => x.Id === id);
+        return c ? c.Numero : null;
+    }
+
+    function updateNomeBasico() {
+        const letra = selectLetra.value;
+        inputNome.value = letra;
+        previewNome.textContent = letra;
+        btnSubmit.disabled = false;
+    }
+
+    function updateNomeTecnico() {
+        const classeId = parseInt(selectClasse.value);
+        const c        = classesData.find(x => x.Id === classeId);
+        const cursoId  = parseInt(selectCurso.value);
+        const curso    = cursosData.find(x => x.Id === cursoId);
+        const num      = inputNumero.value || '1';
+
+        if (c && curso) {
+            const nome = `${c.Numero}ª${curso.Abreviacao}${num}`;
+            inputNome.value         = nome;
+            previewNome.textContent = nome;
+            btnSubmit.disabled      = false;
+        } else {
+            inputNome.value         = '';
+            previewNome.textContent = '—';
+            btnSubmit.disabled      = true;
+        }
+    }
+
+    function updateForm() {
+        const num = getClasseNumero();
+        if (num === null) {
+            secaoCurso.style.display   = 'none';
+            secaoLetra.style.display   = 'none';
+            secaoNumero.style.display  = 'none';
+            secaoPreview.style.display = 'none';
+            inputNome.value = '';
+            btnSubmit.disabled = true;
+            return;
+        }
+        if (num <= 9) {
+            secaoCurso.style.display   = 'none';
+            secaoLetra.style.display   = '';
+            secaoNumero.style.display  = 'none';
+            secaoPreview.style.display = '';
+            updateNomeBasico();
+        } else {
+            secaoCurso.style.display   = '';
+            secaoLetra.style.display   = 'none';
+            secaoNumero.style.display  = '';
+            secaoPreview.style.display = '';
+            updateNomeTecnico();
+        }
+    }
+
+    selectClasse.addEventListener('change', updateForm);
+    selectCurso.addEventListener('change', updateNomeTecnico);
+    selectLetra.addEventListener('change', updateNomeBasico);
+    inputNumero.addEventListener('input', updateNomeTecnico);
+
+    const listaAbrev = document.getElementById('listaAbrev');
+    cursosData.forEach(c => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${c.Abreviacao}</strong> — ${c.Nome}`;
+        listaAbrev.appendChild(li);
+    });
+
+    updateForm();
+</script>
 }

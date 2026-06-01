@@ -20,6 +20,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProfessorTurma> ProfessorTurmas { get; set; }
     public DbSet<Disciplina> Disciplinas { get; set; }
     public DbSet<Fingerprint> Fingerprints { get; set; }
+    public DbSet<RegistroAcesso> RegistrosAcesso { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +37,20 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Classe>()
             .HasIndex(c => c.Numero)
             .IsUnique();
+
+        // Fingerprint: one-to-one with Aluno
+        modelBuilder.Entity<Fingerprint>()
+            .HasOne(f => f.Aluno)
+            .WithOne(a => a.Fingerprint)
+            .HasForeignKey<Fingerprint>(f => f.AlunoId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // RegistroAcesso
+        modelBuilder.Entity<RegistroAcesso>()
+            .HasOne(r => r.Aluno)
+            .WithMany(a => a.RegistrosAcesso)
+            .HasForeignKey(r => r.AlunoId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Presenca relations
         modelBuilder.Entity<Presenca>()
@@ -93,7 +108,7 @@ public class ApplicationDbContext : DbContext
             .HasOne(t => t.Curso)
             .WithMany(c => c.Turmas)
             .HasForeignKey(t => t.CursoId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Turma>()
             .HasOne(t => t.Classe)
@@ -101,7 +116,7 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(t => t.ClasseId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Classe-Curso relation (only classes 10-13 should link to courses - enforced in business logic)
+        // Classe-Curso relation
         modelBuilder.Entity<Classe>()
             .HasOne(c => c.Curso)
             .WithMany()

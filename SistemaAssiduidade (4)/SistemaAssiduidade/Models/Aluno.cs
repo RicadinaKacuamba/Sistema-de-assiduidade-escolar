@@ -25,5 +25,17 @@ public class Aluno
     [Display(Name = "Ativo")]
     public bool Ativo { get; set; } = true;
 
+    [Display(Name = "Suspenso")]
+    public bool Suspenso { get; set; } = false;
+
+    [Display(Name = "Data da Suspensão")]
+    public DateTime? DataSuspensao { get; set; }
+
+    [Display(Name = "Motivo da Suspensão")]
+    [MaxLength(500)]
+    public string? MotivoSuspensao { get; set; }
+
     public ICollection<Presenca> Presencas { get; set; } = new List<Presenca>();
+    public ICollection<RegistroAcesso> RegistrosAcesso { get; set; } = new List<RegistroAcesso>();
+    public Fingerprint? Fingerprint { get; set; }
 }

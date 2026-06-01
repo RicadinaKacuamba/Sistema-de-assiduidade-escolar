@@ -112,6 +112,46 @@ public class EditarDisciplinaViewModel
     public bool Ativo { get; set; }
 }
 
+public class CriarTurmaViewModel
+{
+    [Required(ErrorMessage = "Classe é obrigatória")]
+    [Display(Name = "Classe")]
+    public int ClasseId { get; set; }
+
+    [Display(Name = "Curso")]
+    public int? CursoId { get; set; }
+
+    [Required(ErrorMessage = "Nome da turma é obrigatório")]
+    [Display(Name = "Turma")]
+    public string Nome { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ano letivo é obrigatório")]
+    [Display(Name = "Ano Letivo")]
+    public int AnoLetivo { get; set; } = DateTime.Now.Year;
+}
+
+public class EditarTurmaViewModel
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Classe é obrigatória")]
+    [Display(Name = "Classe")]
+    public int ClasseId { get; set; }
+
+    public int ClasseNumero { get; set; }
+
+    [Display(Name = "Curso")]
+    public int? CursoId { get; set; }
+
+    [Required(ErrorMessage = "Nome da turma é obrigatório")]
+    [Display(Name = "Turma")]
+    public string Nome { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ano letivo é obrigatório")]
+    [Display(Name = "Ano Letivo")]
+    public int AnoLetivo { get; set; } = DateTime.Now.Year;
+}
+
 public class CriarClasseViewModel
 {
     [Required(ErrorMessage = "Número é obrigatório")]
@@ -134,6 +174,47 @@ public class EditarClasseViewModel
 
     [Display(Name = "Curso (apenas para 10ª a 13ª classe)")]
     public int? CursoId { get; set; }
+}
+
+public class SuspenderAlunoViewModel
+{
+    public int AlunoId { get; set; }
+    public string AlunoNome { get; set; } = string.Empty;
+    public string Matricula { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "O motivo da suspensão é obrigatório")]
+    [Display(Name = "Motivo da Suspensão")]
+    [MaxLength(500)]
+    public string Motivo { get; set; } = string.Empty;
+}
+
+public class HistoricoAlunoViewModel
+{
+    public Aluno Aluno { get; set; } = null!;
+    public Fingerprint? Fingerprint { get; set; }
+    public List<Presenca> Presencas { get; set; } = new();
+    public List<RegistroAcesso> RegistrosAcesso { get; set; } = new();
+    public DateTime DataInicio { get; set; }
+    public DateTime DataFim { get; set; }
+    public int TotalAulas { get; set; }
+    public int TotalPresencas { get; set; }
+    public int TotalFaltas { get; set; }
+    public double PercentualPresenca { get; set; }
+}
+
+public class RegistrarAcessoViewModel
+{
+    [Required(ErrorMessage = "Aluno é obrigatório")]
+    [Display(Name = "Aluno")]
+    public int AlunoId { get; set; }
+
+    [Required(ErrorMessage = "Nº do fingerprint é obrigatório")]
+    [Display(Name = "Nº Fingerprint")]
+    public long FingerNumero { get; set; }
+
+    [Required(ErrorMessage = "Hora de entrada é obrigatória")]
+    [Display(Name = "Hora de Entrada")]
+    public DateTime HoraEntrada { get; set; } = DateTime.Now;
 }
 
 public class MarcarPresencaViewModel

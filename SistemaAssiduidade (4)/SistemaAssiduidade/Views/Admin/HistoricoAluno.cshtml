@@ -1,0 +1,300 @@
+@model HistoricoAlunoViewModel
+@{
+    ViewData["Title"] = $"Histórico — {Model.Aluno.Nome}";
+}
+
+<div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-clock-history me-2 text-info"></i>Histórico do Aluno</h1>
+        <p class="mb-0">@Model.Aluno.Nome &mdash; <code>@Model.Aluno.Matricula</code></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("RelatorioAlunoPdf", new { id = Model.Aluno.Id, dataInicio = Model.DataInicio.ToString("yyyy-MM-dd"), dataFim = Model.DataFim.ToString("yyyy-MM-dd") })"
+           target="_blank" class="btn btn-danger d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-pdf"></i> Baixar PDF
+        </a>
+        <a asp-action="Alunos" class="btn btn-outline-secondary">Voltar</a>
+    </div>
+</div>
+
+@* Info cards *@
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Total de Aulas</div>
+                    <div class="stat-number">@Model.TotalAulas</div>
+                </div>
+                <div class="stat-icon" style="background:#dbeafe;color:#2563eb;"><i class="bi bi-calendar3"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Presenças</div>
+                    <div class="stat-number text-success">@Model.TotalPresencas</div>
+                </div>
+                <div class="stat-icon" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-check-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Faltas</div>
+                    <div class="stat-number text-danger">@Model.TotalFaltas</div>
+                </div>
+                <div class="stat-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-x-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">% Presença</div>
+                    <div class="stat-number @(Model.PercentualPresenca >= 75 ? "text-success" : "text-danger")">
+                        @Model.PercentualPresenca%
+                    </div>
+                </div>
+                <div class="stat-icon" style="background:#f3e8ff;color:#7c3aed;"><i class="bi bi-bar-chart"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Info do aluno *@
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header px-4 py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-person me-2"></i>Dados do Aluno</h6>
+            </div>
+            <div class="card-body px-4">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Nome</dt>
+                    <dd class="col-7 fw-semibold">@Model.Aluno.Nome</dd>
+                    <dt class="col-5 text-muted">Matrícula</dt>
+                    <dd class="col-7"><code>@Model.Aluno.Matricula</code></dd>
+                    <dt class="col-5 text-muted">Classe</dt>
+                    <dd class="col-7">@(Model.Aluno.Classe?.Nome ?? "—")</dd>
+                    <dt class="col-5 text-muted">Turma</dt>
+                    <dd class="col-7">@(Model.Aluno.Turma?.Nome ?? "—")</dd>
+                    <dt class="col-5 text-muted">Curso</dt>
+                    <dd class="col-7">@(Model.Aluno.Turma?.Curso?.Nome ?? "—")</dd>
+                    <dt class="col-5 text-muted">Fingerprint</dt>
+                    <dd class="col-7">
+                        @if (Model.Fingerprint != null)
+                        {
+                            <span class="badge" style="background:#dcfce7;color:#166534;">
+                                <i class="bi bi-fingerprint me-1"></i>@Model.Fingerprint.Numero
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Não vinculado</span>
+                        }
+                    </dd>
+                    <dt class="col-5 text-muted">Estado</dt>
+                    <dd class="col-7">
+                        @if (Model.Aluno.Suspenso)
+                        {
+                            <span class="badge bg-warning text-dark">Suspenso</span>
+                        }
+                        else
+                        {
+                            <span class="badge" style="background:#dcfce7;color:#166534;">Ativo</span>
+                        }
+                    </dd>
+                </dl>
+                @if (Model.Aluno.Suspenso && !string.IsNullOrWhiteSpace(Model.Aluno.MotivoSuspensao))
+                {
+                    <div class="alert alert-warning py-2 mt-2 small mb-0">
+                        <strong>Motivo:</strong> @Model.Aluno.MotivoSuspensao
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header px-4 py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filtrar Período</h6>
+            </div>
+            <div class="card-body px-4">
+                <form method="get" class="row g-3">
+                    <input type="hidden" name="id" value="@Model.Aluno.Id" />
+                    <div class="col-sm-5">
+                        <label class="form-label fw-semibold small">Data Início</label>
+                        <input type="date" name="dataInicio" class="form-control"
+                               value="@Model.DataInicio.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label fw-semibold small">Data Fim</label>
+                        <input type="date" name="dataFim" class="form-control"
+                               value="@Model.DataFim.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-sm-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-3">
+                    @{
+                        var pct = Model.PercentualPresenca;
+                        var barColor = pct >= 75 ? "#22c55e" : pct >= 50 ? "#f59e0b" : "#ef4444";
+                    }
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Frequência no período</span>
+                        <span class="fw-bold" style="color:@barColor;">@pct%</span>
+                    </div>
+                    <div style="background:#f1f5f9;border-radius:4px;height:10px;overflow:hidden;">
+                        <div style="background:@barColor;height:100%;width:@pct%;transition:width 0.5s;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mt-1">
+                        <span>@Model.DataInicio.ToString("dd/MM/yyyy")</span>
+                        <span>@Model.DataFim.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Tabs *@
+<ul class="nav nav-tabs mb-3" id="historicoTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="presencas-tab" data-bs-toggle="tab"
+                data-bs-target="#presencasPane" type="button" role="tab">
+            <i class="bi bi-calendar-check me-1"></i>
+            Presenças &amp; Faltas
+            <span class="badge ms-1" style="background:#dbeafe;color:#1d4ed8;">@Model.Presencas.Count</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="acessos-tab" data-bs-toggle="tab"
+                data-bs-target="#acessosPane" type="button" role="tab">
+            <i class="bi bi-door-open me-1"></i>
+            Entradas &amp; Saídas
+            <span class="badge ms-1" style="background:#f3e8ff;color:#7c3aed;">@Model.RegistrosAcesso.Count</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="presencasPane" role="tabpanel">
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Data</th>
+                            <th>Turma</th>
+                            <th>Curso</th>
+                            <th>Professor</th>
+                            <th>Status</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Presencas)
+                        {
+                            <tr>
+                                <td class="px-4 py-3 fw-semibold">@p.Data.ToString("dd/MM/yyyy")</td>
+                                <td class="align-middle">@(p.Turma?.Nome ?? "—")</td>
+                                <td class="align-middle text-muted">@(p.Turma?.Curso?.Nome ?? "—")</td>
+                                <td class="align-middle text-muted">@(p.Professor?.Nome ?? "—")</td>
+                                <td class="align-middle">
+                                    @if (p.Presente)
+                                    {
+                                        <span class="badge badge-presente"><i class="bi bi-check-circle me-1"></i>Presente</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-falta"><i class="bi bi-x-circle me-1"></i>Falta</span>
+                                    }
+                                </td>
+                                <td class="align-middle text-muted small">@(p.Observacao ?? "—")</td>
+                            </tr>
+                        }
+                        @if (!Model.Presencas.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    Nenhum registo de presença no período.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="acessosPane" role="tabpanel">
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Data</th>
+                            <th>Fingerprint</th>
+                            <th>Entrada</th>
+                            <th>Saída</th>
+                            <th>Duração</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RegistrosAcesso)
+                        {
+                            var duracao = r.HoraSaida.HasValue
+                                ? (r.HoraSaida.Value - r.HoraEntrada).ToString(@"hh\:mm")
+                                : "—";
+                            <tr>
+                                <td class="px-4 py-3 fw-semibold">@r.Data.ToString("dd/MM/yyyy")</td>
+                                <td class="align-middle">
+                                    <span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;">
+                                        <i class="bi bi-fingerprint me-1"></i>@r.FingerNumero
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge" style="background:#dcfce7;color:#166534;">
+                                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                                        @r.HoraEntrada.ToString("HH:mm")
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    @if (r.HoraSaida.HasValue)
+                                    {
+                                        <span class="badge" style="background:#fee2e2;color:#991b1b;">
+                                            <i class="bi bi-box-arrow-right me-1"></i>
+                                            @r.HoraSaida.Value.ToString("HH:mm")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Em curso</span>
+                                    }
+                                </td>
+                                <td class="align-middle text-muted">@duracao</td>
+                            </tr>
+                        }
+                        @if (!Model.RegistrosAcesso.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    Nenhum registo de entrada/saída no período.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

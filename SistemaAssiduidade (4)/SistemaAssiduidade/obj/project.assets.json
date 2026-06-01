@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net8.0": {
       "Azure.Core/1.38.0": {
@@ -4785,11 +4785,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\SistemaAssiduidade.csproj",
+      "projectUniqueName": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (6)\\SistemaAssiduidade\\SistemaAssiduidade.csproj",
       "projectName": "SistemaAssiduidade",
-      "projectPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\SistemaAssiduidade.csproj",
+      "projectPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (6)\\SistemaAssiduidade\\SistemaAssiduidade.csproj",
       "packagesPath": "C:\\Users\\delci\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\obj\\",
+      "outputPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (6)\\SistemaAssiduidade\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -4809,6 +4809,7 @@
       },
       "frameworks": {
         "net8.0": {
+          "framework": "net8.0",
           "targetAlias": "net8.0",
           "projectReferences": {}
         }
@@ -4823,10 +4824,11 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "10.0.200"
+      "SdkAnalysisLevel": "10.0.300"
     },
     "frameworks": {
       "net8.0": {
+        "framework": "net8.0",
         "targetAlias": "net8.0",
         "dependencies": {
           "BCrypt.Net-Next": {
@@ -4877,7 +4879,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

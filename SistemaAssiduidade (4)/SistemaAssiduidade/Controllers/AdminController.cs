@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -25,6 +26,7 @@ public class AdminController : Controller
         ViewBag.TotalCursos = await _context.Cursos.CountAsync();
         ViewBag.TotalDisciplinas = await _context.Disciplinas.CountAsync(d => d.Ativo);
         ViewBag.TotalClasses = await _context.Classes.CountAsync();
+        ViewBag.TotalSuspensos = await _context.Alunos.CountAsync(a => a.Ativo && a.Suspenso);
         ViewBag.PresencasHoje = await _context.Presencas
             .Where(p => p.Data.Date == DateTime.Today)
             .Select(p => p.TurmaId)
@@ -73,11 +75,8 @@ public class AdminController : Controller
         if (prof == null) return NotFound();
         return View(new EditarProfessorViewModel
         {
-            Id = prof.Id,
-            Nome = prof.Nome,
-            Login = prof.Login,
-            Email = prof.Email,
-            Ativo = prof.Ativo
+            Id = prof.Id, Nome = prof.Nome, Login = prof.Login,
+            Email = prof.Email, Ativo = prof.Ativo
         });
     }
 
@@ -121,18 +120,23 @@ public class AdminController : Controller
     }
 
     // ==================== ALUNOS ====================
-    public async Task<IActionResult> Alunos(string? busca)
+    public async Task<IActionResult> Alunos(string? busca, bool incluirSuspensos = true)
     {
         var query = _context.Alunos
             .Include(a => a.Turma).ThenInclude(t => t!.Curso)
             .Include(a => a.Classe)
+            .Include(a => a.Fingerprint)
             .Where(a => a.Ativo)
             .AsQueryable();
+
+        if (!incluirSuspensos)
+            query = query.Where(a => !a.Suspenso);
 
         if (!string.IsNullOrWhiteSpace(busca))
             query = query.Where(a => a.Nome.Contains(busca) || a.Matricula.Contains(busca));
 
         ViewBag.Busca = busca;
+        ViewBag.IncluirSuspensos = incluirSuspensos;
         return View(await query.OrderBy(a => a.Nome).ToListAsync());
     }
 
@@ -145,8 +149,7 @@ public class AdminController : Controller
     public async Task<IActionResult> CriarAluno()
     {
         ViewBag.Turmas = new SelectList(
-            await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Nome).ToListAsync(),
-            "Id", "Nome");
+            await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Nome).ToListAsync(), "Id", "Nome");
         ViewBag.Classes = await GetClassesSelectList();
         return View();
     }
@@ -158,6 +161,8 @@ public class AdminController : Controller
         ModelState.Remove("Turma");
         ModelState.Remove("Presencas");
         ModelState.Remove("Classe");
+        ModelState.Remove("RegistrosAcesso");
+        ModelState.Remove("Fingerprint");
         if (!ModelState.IsValid)
         {
             ViewBag.Turmas = new SelectList(
@@ -186,32 +191,41 @@ public class AdminController : Controller
 
     public async Task<IActionResult> EditarAluno(int id)
     {
-        var aluno = await _context.Alunos.FindAsync(id);
+        var aluno = await _context.Alunos
+            .Include(a => a.Fingerprint)
+            .FirstOrDefaultAsync(a => a.Id == id);
         if (aluno == null) return NotFound();
+
         ViewBag.Turmas = new SelectList(
             await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Nome).ToListAsync(),
             "Id", "Nome", aluno.TurmaId);
         ViewBag.Classes = await GetClassesSelectList(aluno.ClasseId);
+        ViewBag.FingerprintNumero = aluno.Fingerprint?.Numero;
         return View(aluno);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarAluno(Aluno model)
+    public async Task<IActionResult> EditarAluno(Aluno model, long? fingerprintNumero)
     {
         ModelState.Remove("Turma");
         ModelState.Remove("Presencas");
         ModelState.Remove("Classe");
+        ModelState.Remove("RegistrosAcesso");
+        ModelState.Remove("Fingerprint");
         if (!ModelState.IsValid)
         {
             ViewBag.Turmas = new SelectList(
                 await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Nome).ToListAsync(),
                 "Id", "Nome", model.TurmaId);
             ViewBag.Classes = await GetClassesSelectList(model.ClasseId);
+            ViewBag.FingerprintNumero = fingerprintNumero;
             return View(model);
         }
 
-        var aluno = await _context.Alunos.FindAsync(model.Id);
+        var aluno = await _context.Alunos
+            .Include(a => a.Fingerprint)
+            .FirstOrDefaultAsync(a => a.Id == model.Id);
         if (aluno == null) return NotFound();
 
         aluno.Nome = model.Nome;
@@ -220,9 +234,262 @@ public class AdminController : Controller
         aluno.ClasseId = model.ClasseId;
         aluno.Ativo = model.Ativo;
 
+        // Handle fingerprint
+        if (fingerprintNumero.HasValue)
+        {
+            if (aluno.Fingerprint == null)
+            {
+                // Check if that fingerprint number already exists and is unlinked
+                var existing = await _context.Fingerprints
+                    .FirstOrDefaultAsync(f => f.Numero == fingerprintNumero.Value);
+                if (existing != null)
+                {
+                    existing.AlunoId = aluno.Id;
+                }
+                else
+                {
+                    _context.Fingerprints.Add(new Fingerprint
+                    {
+                        Numero = fingerprintNumero.Value,
+                        AlunoId = aluno.Id
+                    });
+                }
+            }
+            else
+            {
+                aluno.Fingerprint.Numero = fingerprintNumero.Value;
+            }
+        }
+
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = "Aluno atualizado com sucesso!";
         return RedirectToAction(nameof(Alunos));
+    }
+
+    // ==================== SUSPENSÃO ====================
+    public async Task<IActionResult> SuspenderAluno(int id)
+    {
+        var aluno = await _context.Alunos.FindAsync(id);
+        if (aluno == null || !aluno.Ativo) return NotFound();
+
+        return View(new SuspenderAlunoViewModel
+        {
+            AlunoId = aluno.Id,
+            AlunoNome = aluno.Nome,
+            Matricula = aluno.Matricula
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SuspenderAluno(SuspenderAlunoViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var aluno = await _context.Alunos.FindAsync(model.AlunoId);
+        if (aluno == null) return NotFound();
+
+        aluno.Suspenso = true;
+        aluno.DataSuspensao = DateTime.Now;
+        aluno.MotivoSuspensao = model.Motivo;
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = $"Aluno '{aluno.Nome}' suspenso com sucesso.";
+        return RedirectToAction(nameof(Alunos));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelarSuspensao(int id)
+    {
+        var aluno = await _context.Alunos.FindAsync(id);
+        if (aluno == null) return NotFound();
+
+        aluno.Suspenso = false;
+        aluno.DataSuspensao = null;
+        aluno.MotivoSuspensao = null;
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = $"Suspensão do aluno '{aluno.Nome}' cancelada com sucesso.";
+        return RedirectToAction(nameof(Alunos));
+    }
+
+    // ==================== HISTÓRICO DO ALUNO ====================
+    public async Task<IActionResult> HistoricoAluno(int id, DateTime? dataInicio, DateTime? dataFim)
+    {
+        var aluno = await _context.Alunos
+            .Include(a => a.Turma).ThenInclude(t => t!.Curso)
+            .Include(a => a.Classe)
+            .Include(a => a.Fingerprint)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (aluno == null) return NotFound();
+
+        var inicio = dataInicio ?? DateTime.Today.AddDays(-30);
+        var fim = dataFim ?? DateTime.Today;
+
+        var presencas = await _context.Presencas
+            .Include(p => p.Turma).ThenInclude(t => t!.Curso)
+            .Include(p => p.Professor)
+            .Where(p => p.AlunoId == id && p.Data.Date >= inicio.Date && p.Data.Date <= fim.Date)
+            .OrderByDescending(p => p.Data)
+            .ToListAsync();
+
+        var registros = await _context.RegistrosAcesso
+            .Where(r => r.AlunoId == id && r.Data.Date >= inicio.Date && r.Data.Date <= fim.Date)
+            .OrderByDescending(r => r.HoraEntrada)
+            .ToListAsync();
+
+        var totalPresencas = presencas.Count(p => p.Presente);
+        var totalFaltas = presencas.Count(p => !p.Presente);
+        var totalAulas = presencas.Count;
+        var percentual = totalAulas > 0 ? Math.Round((double)totalPresencas / totalAulas * 100, 1) : 0;
+
+        return View(new HistoricoAlunoViewModel
+        {
+            Aluno = aluno,
+            Fingerprint = aluno.Fingerprint,
+            Presencas = presencas,
+            RegistrosAcesso = registros,
+            DataInicio = inicio,
+            DataFim = fim,
+            TotalAulas = totalAulas,
+            TotalPresencas = totalPresencas,
+            TotalFaltas = totalFaltas,
+            PercentualPresenca = percentual
+        });
+    }
+
+    // ==================== RELATÓRIO PDF ====================
+    public async Task<IActionResult> RelatorioAlunoPdf(int id, DateTime? dataInicio, DateTime? dataFim)
+    {
+        var aluno = await _context.Alunos
+            .Include(a => a.Turma).ThenInclude(t => t!.Curso)
+            .Include(a => a.Classe)
+            .Include(a => a.Fingerprint)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (aluno == null) return NotFound();
+
+        var inicio = dataInicio ?? DateTime.Today.AddDays(-30);
+        var fim = dataFim ?? DateTime.Today;
+
+        var presencas = await _context.Presencas
+            .Include(p => p.Turma).ThenInclude(t => t!.Curso)
+            .Include(p => p.Professor)
+            .Where(p => p.AlunoId == id && p.Data.Date >= inicio.Date && p.Data.Date <= fim.Date)
+            .OrderByDescending(p => p.Data)
+            .ToListAsync();
+
+        var registros = await _context.RegistrosAcesso
+            .Where(r => r.AlunoId == id && r.Data.Date >= inicio.Date && r.Data.Date <= fim.Date)
+            .OrderByDescending(r => r.HoraEntrada)
+            .ToListAsync();
+
+        var totalPresencas = presencas.Count(p => p.Presente);
+        var totalFaltas = presencas.Count(p => !p.Presente);
+        var totalAulas = presencas.Count;
+        var percentual = totalAulas > 0 ? Math.Round((double)totalPresencas / totalAulas * 100, 1) : 0;
+
+        var vm = new HistoricoAlunoViewModel
+        {
+            Aluno = aluno,
+            Fingerprint = aluno.Fingerprint,
+            Presencas = presencas,
+            RegistrosAcesso = registros,
+            DataInicio = inicio,
+            DataFim = fim,
+            TotalAulas = totalAulas,
+            TotalPresencas = totalPresencas,
+            TotalFaltas = totalFaltas,
+            PercentualPresenca = percentual
+        };
+
+        return View(vm);
+    }
+
+    // ==================== REGISTROS DE ACESSO ====================
+    public async Task<IActionResult> RegistrosAcesso(DateTime? data, int? alunoId)
+    {
+        var dataFiltro = data ?? DateTime.Today;
+
+        var query = _context.RegistrosAcesso
+            .Include(r => r.Aluno)
+            .AsQueryable();
+
+        query = query.Where(r => r.Data.Date == dataFiltro.Date);
+
+        if (alunoId.HasValue)
+            query = query.Where(r => r.AlunoId == alunoId.Value);
+
+        var registros = await query.OrderByDescending(r => r.HoraEntrada).ToListAsync();
+
+        ViewBag.Data = dataFiltro;
+        ViewBag.AlunoId = alunoId;
+        ViewBag.Alunos = new SelectList(
+            await _context.Alunos.Where(a => a.Ativo).OrderBy(a => a.Nome).ToListAsync(),
+            "Id", "Nome", alunoId);
+
+        return View(registros);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegistrarAcesso(RegistrarAcessoViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Erro"] = "Dados inválidos para registrar o acesso.";
+            return RedirectToAction(nameof(RegistrosAcesso));
+        }
+
+        var aluno = await _context.Alunos.FindAsync(model.AlunoId);
+        if (aluno == null)
+        {
+            TempData["Erro"] = "Aluno não encontrado.";
+            return RedirectToAction(nameof(RegistrosAcesso));
+        }
+
+        _context.RegistrosAcesso.Add(new RegistroAcesso
+        {
+            AlunoId = model.AlunoId,
+            FingerNumero = model.FingerNumero,
+            HoraEntrada = model.HoraEntrada,
+            Data = model.HoraEntrada.Date
+        });
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = $"Entrada registrada para '{aluno.Nome}'.";
+        return RedirectToAction(nameof(RegistrosAcesso));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegistrarSaida(int id)
+    {
+        var registro = await _context.RegistrosAcesso.FindAsync(id);
+        if (registro == null) return NotFound();
+
+        registro.HoraSaida = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = "Horário de saída registrado.";
+        return RedirectToAction(nameof(RegistrosAcesso), new { data = registro.Data.ToString("yyyy-MM-dd") });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExcluirRegistroAcesso(int id)
+    {
+        var registro = await _context.RegistrosAcesso.Include(r => r.Aluno).FirstOrDefaultAsync(r => r.Id == id);
+        if (registro == null) return NotFound();
+
+        _context.RegistrosAcesso.Remove(registro);
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = "Registro de acesso removido.";
+        return RedirectToAction(nameof(RegistrosAcesso), new { data = registro.Data.ToString("yyyy-MM-dd") });
     }
 
     // ==================== CLASSES ====================
@@ -240,9 +507,7 @@ public class AdminController : Controller
     public async Task<IActionResult> CriarClasse()
     {
         var numerosExistentes = await _context.Classes.Select(c => c.Numero).ToListAsync();
-        var disponiveis = Enumerable.Range(1, 13)
-            .Where(n => !numerosExistentes.Contains(n))
-            .ToList();
+        var disponiveis = Enumerable.Range(1, 13).Where(n => !numerosExistentes.Contains(n)).ToList();
 
         if (!disponiveis.Any())
         {
@@ -261,8 +526,8 @@ public class AdminController : Controller
     {
         if (!ModelState.IsValid)
         {
-            var numerosExistentes = await _context.Classes.Select(c => c.Numero).ToListAsync();
-            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !numerosExistentes.Contains(n)).ToList();
+            var nums = await _context.Classes.Select(c => c.Numero).ToListAsync();
+            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !nums.Contains(n)).ToList();
             ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
             return View(model);
         }
@@ -270,20 +535,17 @@ public class AdminController : Controller
         if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero))
         {
             ModelState.AddModelError("Numero", $"A {Classe.GetNome(model.Numero)} já foi cadastrada.");
-            var numerosExistentes = await _context.Classes.Select(c => c.Numero).ToListAsync();
-            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !numerosExistentes.Contains(n)).ToList();
+            var nums = await _context.Classes.Select(c => c.Numero).ToListAsync();
+            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !nums.Contains(n)).ToList();
             ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
             return View(model);
         }
-
-        // Enforce: classes 1-9 cannot have a course
-        var cursoId = model.Numero >= 10 ? model.CursoId : null;
 
         _context.Classes.Add(new Classe
         {
             Numero = model.Numero,
             Nome = Classe.GetNome(model.Numero),
-            CursoId = cursoId
+            CursoId = model.Numero >= 10 ? model.CursoId : null
         });
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = $"{Classe.GetNome(model.Numero)} criada com sucesso!";
@@ -295,12 +557,7 @@ public class AdminController : Controller
         var classe = await _context.Classes.FindAsync(id);
         if (classe == null) return NotFound();
         ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", classe.CursoId);
-        return View(new EditarClasseViewModel
-        {
-            Id = classe.Id,
-            Numero = classe.Numero,
-            CursoId = classe.CursoId
-        });
+        return View(new EditarClasseViewModel { Id = classe.Id, Numero = classe.Numero, CursoId = classe.CursoId });
     }
 
     [HttpPost]
@@ -316,10 +573,8 @@ public class AdminController : Controller
         var classe = await _context.Classes.FindAsync(model.Id);
         if (classe == null) return NotFound();
 
-        // Enforce: classes 1-9 cannot have a course
         classe.CursoId = model.Numero >= 10 ? model.CursoId : null;
         classe.Nome = Classe.GetNome(model.Numero);
-
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = $"{classe.Nome} atualizada com sucesso!";
         return RedirectToAction(nameof(Classes));
@@ -333,9 +588,25 @@ public class AdminController : Controller
             .Include(t => t.Classe)
             .Include(t => t.Alunos)
             .Include(t => t.ProfessorTurmas)
-            .OrderBy(t => t.Curso!.Nome).ThenBy(t => t.Nome)
+            .OrderBy(t => t.Classe != null ? t.Classe.Numero : 99)
+            .ThenBy(t => t.Curso != null ? t.Curso.Nome : "")
+            .ThenBy(t => t.Nome)
             .ToListAsync();
         return View(turmas);
+    }
+
+    private async Task LoadTurmaViewData(int? selectedClasseId = null, int? selectedCursoId = null)
+    {
+        var classes = await _context.Classes.OrderBy(c => c.Numero).ToListAsync();
+        var cursos = await _context.Cursos.OrderBy(c => c.Nome).ToListAsync();
+
+        ViewBag.Classes = new SelectList(classes, "Id", "Nome", selectedClasseId);
+        ViewBag.Cursos = new SelectList(cursos, "Id", "Nome", selectedCursoId);
+
+        ViewBag.ClassesJson = JsonSerializer.Serialize(
+            classes.Select(c => new { c.Id, c.Numero, c.Nome }));
+        ViewBag.CursosJson = JsonSerializer.Serialize(
+            cursos.Select(c => new { c.Id, c.Nome, Abreviacao = Curso.GetAbreviacao(c.Nome) }));
     }
 
     public async Task<IActionResult> DetalhesTurma(int id)
@@ -378,31 +649,39 @@ public class AdminController : Controller
 
     public async Task<IActionResult> CriarTurma()
     {
-        ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome");
-        ViewBag.Classes = await GetClassesSelectList();
-        ViewBag.NomesDisponiveis = Turma.NomesPredefinidos;
-        return View();
+        await LoadTurmaViewData();
+        return View(new CriarTurmaViewModel { AnoLetivo = DateTime.Now.Year });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CriarTurma(Turma model)
+    public async Task<IActionResult> CriarTurma(CriarTurmaViewModel model)
     {
-        ModelState.Remove("Curso");
-        ModelState.Remove("Classe");
-        ModelState.Remove("Alunos");
-        ModelState.Remove("ProfessorTurmas");
-        ModelState.Remove("Presencas");
+        // Resolve the selected classe to check its number
+        var classe = model.ClasseId > 0
+            ? await _context.Classes.FindAsync(model.ClasseId)
+            : null;
+
+        if (classe == null)
+            ModelState.AddModelError("ClasseId", "Classe inválida.");
+
+        // For technical classes (10–13) the course is mandatory
+        if (classe != null && classe.Numero >= 10 && !model.CursoId.HasValue)
+            ModelState.AddModelError("CursoId", "Selecione o curso para classes de 10ª a 13ª.");
 
         if (!ModelState.IsValid)
         {
-            ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
-            ViewBag.Classes = await GetClassesSelectList(model.ClasseId);
-            ViewBag.NomesDisponiveis = Turma.NomesPredefinidos;
+            await LoadTurmaViewData(model.ClasseId, model.CursoId);
             return View(model);
         }
 
-        _context.Turmas.Add(model);
+        _context.Turmas.Add(new Turma
+        {
+            Nome = model.Nome,
+            AnoLetivo = model.AnoLetivo,
+            ClasseId = model.ClasseId,
+            CursoId = classe!.Numero >= 10 ? model.CursoId : null
+        });
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = $"Turma '{model.Nome}' criada com sucesso!";
         return RedirectToAction(nameof(Turmas));
@@ -410,29 +689,41 @@ public class AdminController : Controller
 
     public async Task<IActionResult> EditarTurma(int id)
     {
-        var turma = await _context.Turmas.FindAsync(id);
+        var turma = await _context.Turmas
+            .Include(t => t.Classe)
+            .FirstOrDefaultAsync(t => t.Id == id);
         if (turma == null) return NotFound();
-        ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", turma.CursoId);
-        ViewBag.Classes = await GetClassesSelectList(turma.ClasseId);
-        ViewBag.NomesDisponiveis = Turma.NomesPredefinidos;
-        return View(turma);
+
+        await LoadTurmaViewData(turma.ClasseId, turma.CursoId);
+        return View(new EditarTurmaViewModel
+        {
+            Id = turma.Id,
+            ClasseId = turma.ClasseId ?? 0,
+            ClasseNumero = turma.Classe?.Numero ?? 0,
+            CursoId = turma.CursoId,
+            Nome = turma.Nome,
+            AnoLetivo = turma.AnoLetivo
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarTurma(Turma model)
+    public async Task<IActionResult> EditarTurma(EditarTurmaViewModel model)
     {
-        ModelState.Remove("Curso");
-        ModelState.Remove("Classe");
-        ModelState.Remove("Alunos");
-        ModelState.Remove("ProfessorTurmas");
-        ModelState.Remove("Presencas");
+        var classe = model.ClasseId > 0
+            ? await _context.Classes.FindAsync(model.ClasseId)
+            : null;
+
+        if (classe == null)
+            ModelState.AddModelError("ClasseId", "Classe inválida.");
+
+        if (classe != null && classe.Numero >= 10 && !model.CursoId.HasValue)
+            ModelState.AddModelError("CursoId", "Selecione o curso para classes de 10ª a 13ª.");
 
         if (!ModelState.IsValid)
         {
-            ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
-            ViewBag.Classes = await GetClassesSelectList(model.ClasseId);
-            ViewBag.NomesDisponiveis = Turma.NomesPredefinidos;
+            await LoadTurmaViewData(model.ClasseId, model.CursoId);
+            model.ClasseNumero = classe?.Numero ?? 0;
             return View(model);
         }
 
@@ -440,8 +731,8 @@ public class AdminController : Controller
         if (turma == null) return NotFound();
 
         turma.Nome = model.Nome;
-        turma.CursoId = model.CursoId;
         turma.ClasseId = model.ClasseId;
+        turma.CursoId = classe!.Numero >= 10 ? model.CursoId : null;
         turma.AnoLetivo = model.AnoLetivo;
 
         await _context.SaveChangesAsync();
@@ -484,10 +775,8 @@ public class AdminController : Controller
 
         _context.Disciplinas.Add(new Disciplina
         {
-            Nome = model.Nome,
-            Descricao = model.Descricao,
-            CursoId = model.CursoId,
-            Ativo = true
+            Nome = model.Nome, Descricao = model.Descricao,
+            CursoId = model.CursoId, Ativo = true
         });
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = $"Disciplina '{model.Nome}' criada com sucesso!";
@@ -501,11 +790,8 @@ public class AdminController : Controller
         ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", disc.CursoId);
         return View(new EditarDisciplinaViewModel
         {
-            Id = disc.Id,
-            Nome = disc.Nome,
-            Descricao = disc.Descricao,
-            CursoId = disc.CursoId,
-            Ativo = disc.Ativo
+            Id = disc.Id, Nome = disc.Nome, Descricao = disc.Descricao,
+            CursoId = disc.CursoId, Ativo = disc.Ativo
         });
     }
 
@@ -565,7 +851,6 @@ public class AdminController : Controller
     public async Task<IActionResult> CriarCurso(Curso model)
     {
         ModelState.Remove("Turmas");
-
         if (!ModelState.IsValid)
         {
             ViewBag.NomesDisponiveis = Curso.NomesPredefinidos;
@@ -598,7 +883,6 @@ public class AdminController : Controller
     public async Task<IActionResult> EditarCurso(Curso model)
     {
         ModelState.Remove("Turmas");
-
         if (!ModelState.IsValid)
         {
             ViewBag.NomesDisponiveis = Curso.NomesPredefinidos;
@@ -610,7 +894,6 @@ public class AdminController : Controller
 
         curso.Nome = model.Nome;
         curso.Descricao = model.Descricao;
-
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = "Curso atualizado com sucesso!";
         return RedirectToAction(nameof(Cursos));
@@ -652,14 +935,11 @@ public class AdminController : Controller
     public async Task<IActionResult> AtribuirProfessor()
     {
         ViewBag.Professores = new SelectList(
-            await _context.Professores.Where(p => p.Ativo).OrderBy(p => p.Nome).ToListAsync(),
-            "Id", "Nome");
+            await _context.Professores.Where(p => p.Ativo).OrderBy(p => p.Nome).ToListAsync(), "Id", "Nome");
         ViewBag.Turmas = new SelectList(
-            await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Curso!.Nome).ThenBy(t => t.Nome).ToListAsync(),
-            "Id", "Nome");
+            await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Curso!.Nome).ThenBy(t => t.Nome).ToListAsync(), "Id", "Nome");
         ViewBag.Disciplinas = new SelectList(
-            await _context.Disciplinas.Where(d => d.Ativo).OrderBy(d => d.Nome).ToListAsync(),
-            "Id", "Nome");
+            await _context.Disciplinas.Where(d => d.Ativo).OrderBy(d => d.Nome).ToListAsync(), "Id", "Nome");
         ViewBag.Atribuicoes = await _context.ProfessorTurmas
             .Include(pt => pt.Professor)
             .Include(pt => pt.Turma).ThenInclude(t => t!.Curso)
@@ -677,14 +957,11 @@ public class AdminController : Controller
         if (!ModelState.IsValid)
         {
             ViewBag.Professores = new SelectList(
-                await _context.Professores.Where(p => p.Ativo).OrderBy(p => p.Nome).ToListAsync(),
-                "Id", "Nome", model.ProfessorId);
+                await _context.Professores.Where(p => p.Ativo).OrderBy(p => p.Nome).ToListAsync(), "Id", "Nome", model.ProfessorId);
             ViewBag.Turmas = new SelectList(
-                await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Curso!.Nome).ThenBy(t => t.Nome).ToListAsync(),
-                "Id", "Nome", model.TurmaId);
+                await _context.Turmas.Include(t => t.Curso).OrderBy(t => t.Curso!.Nome).ThenBy(t => t.Nome).ToListAsync(), "Id", "Nome", model.TurmaId);
             ViewBag.Disciplinas = new SelectList(
-                await _context.Disciplinas.Where(d => d.Ativo).OrderBy(d => d.Nome).ToListAsync(),
-                "Id", "Nome", model.DisciplinaId);
+                await _context.Disciplinas.Where(d => d.Ativo).OrderBy(d => d.Nome).ToListAsync(), "Id", "Nome", model.DisciplinaId);
             ViewBag.Atribuicoes = await _context.ProfessorTurmas
                 .Include(pt => pt.Professor)
                 .Include(pt => pt.Turma).ThenInclude(t => t!.Curso)
@@ -760,7 +1037,6 @@ public class AdminController : Controller
             .ToListAsync();
 
         var turma = await _context.Turmas.Include(t => t.Curso).FirstOrDefaultAsync(t => t.Id == turmaId);
-
         ViewBag.Turma = turma;
         ViewBag.DataInicio = inicio;
         ViewBag.DataFim = fim;

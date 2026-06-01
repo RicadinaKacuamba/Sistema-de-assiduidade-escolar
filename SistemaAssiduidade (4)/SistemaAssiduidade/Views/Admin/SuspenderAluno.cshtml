@@ -1,0 +1,58 @@
+@model SuspenderAlunoViewModel
+@{
+    ViewData["Title"] = "Suspender Aluno";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-slash-circle me-2 text-warning"></i>Suspender Aluno</h1>
+    <p>Informe o motivo da suspensão. O aluno permanecerá no sistema mas ficará marcado como suspenso.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-warning">
+            <div class="card-header py-3 px-4" style="background:#fffbeb;border-bottom:1px solid #fde68a;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:48px;height:48px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-person-fill" style="color:#d97706;font-size:1.25rem;"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">@Model.AlunoNome</div>
+                        <code class="text-muted small">@Model.Matricula</code>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="SuspenderAluno" method="post">
+                    <input type="hidden" asp-for="AlunoId" />
+                    <input type="hidden" asp-for="AlunoNome" />
+                    <input type="hidden" asp-for="Matricula" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="Motivo" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Motivo" class="form-control" rows="4"
+                                  placeholder="Descreva o motivo da suspensão..."></textarea>
+                        <span asp-validation-for="Motivo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="alert alert-warning py-2">
+                        <i class="bi bi-info-circle me-1"></i>
+                        A suspensão pode ser cancelada a qualquer momento na lista de alunos.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-warning flex-grow-1">
+                            <i class="bi bi-slash-circle me-1"></i>Confirmar Suspensão
+                        </button>
+                        <a asp-action="Alunos" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

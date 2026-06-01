@@ -1,6 +1,7 @@
 @model IEnumerable<Aluno>
 @{
     ViewData["Title"] = "Alunos";
+    bool incluirSuspensos = ViewBag.IncluirSuspensos ?? true;
 }
 
 <div class="page-header d-flex align-items-center justify-content-between">
@@ -15,12 +16,18 @@
 
 <div class="card mb-3">
     <div class="card-body py-2 px-4">
-        <form method="get" class="d-flex gap-2">
-            <input type="text" name="busca" value="@ViewBag.Busca" class="form-control" placeholder="Buscar por nome ou matrícula..." style="max-width:350px;" />
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
-            @if (!string.IsNullOrWhiteSpace(ViewBag.Busca))
+        <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
+            <input type="text" name="busca" value="@ViewBag.Busca" class="form-control"
+                   placeholder="Buscar por nome ou matrícula..." style="max-width:320px;" />
+            <div class="form-check ms-2 mb-0">
+                <input class="form-check-input" type="checkbox" name="incluirSuspensos" id="chkSuspensos"
+                       value="true" @(incluirSuspensos ? "checked" : "") />
+                <label class="form-check-label text-muted small" for="chkSuspensos">Mostrar suspensos</label>
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-search"></i></button>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Busca as string))
             {
-                <a asp-action="Alunos" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>
+                <a asp-action="Alunos" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x"></i></a>
             }
         </form>
     </div>
@@ -33,24 +40,42 @@
                 <tr>
                     <th class="px-4 py-3">Aluno</th>
                     <th>Matrícula</th>
+                    <th>Classe</th>
                     <th>Turma</th>
-                    <th>Curso</th>
+                    <th>Fingerprint</th>
+                    <th>Estado</th>
                     <th class="text-end px-4">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var aluno in Model)
                 {
-                    <tr>
+                    <tr class="@(aluno.Suspenso ? "table-warning" : "")">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
-                                <div style="width:36px;height:36px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                                    <i class="bi bi-person-fill" style="color:#16a34a;"></i>
+                                <div style="width:36px;height:36px;background:@(aluno.Suspenso ? "#fef3c7" : "#dcfce7");border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-person-fill" style="color:@(aluno.Suspenso ? "#d97706" : "#16a34a");"></i>
                                 </div>
-                                <span class="fw-semibold">@aluno.Nome</span>
+                                <div>
+                                    <div class="fw-semibold">@aluno.Nome</div>
+                                    @if (aluno.Classe != null)
+                                    {
+                                        <small class="text-muted">@aluno.Classe.Nome</small>
+                                    }
+                                </div>
                             </div>
                         </td>
                         <td class="align-middle"><code>@aluno.Matricula</code></td>
+                        <td class="align-middle">
+                            @if (aluno.Classe != null)
+                            {
+                                <span class="badge" style="background:#dbeafe;color:#1d4ed8;">@aluno.Classe.Nome</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
                         <td class="align-middle">
                             @if (aluno.Turma != null)
                             {
@@ -61,20 +86,67 @@
                                 <span class="text-muted small">Sem turma</span>
                             }
                         </td>
-                        <td class="align-middle text-muted">@(aluno.Turma?.Curso?.Nome ?? "—")</td>
+                        <td class="align-middle">
+                            @if (aluno.Fingerprint != null)
+                            {
+                                <span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;">
+                                    <i class="bi bi-fingerprint me-1"></i>@aluno.Fingerprint.Numero
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Não vinculado</span>
+                            }
+                        </td>
+                        <td class="align-middle">
+                            @if (aluno.Suspenso)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Suspenso
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge" style="background:#dcfce7;color:#166534;">Ativo</span>
+                            }
+                        </td>
                         <td class="align-middle text-end px-4">
-                            <a asp-action="EditarAluno" asp-route-id="@aluno.Id" class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-pencil"></i>
-                            </a>
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a asp-action="HistoricoAluno" asp-route-id="@aluno.Id"
+                                   class="btn btn-sm btn-outline-info" title="Histórico">
+                                    <i class="bi bi-clock-history"></i>
+                                </a>
+                                <a asp-action="EditarAluno" asp-route-id="@aluno.Id"
+                                   class="btn btn-sm btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (aluno.Suspenso)
+                                {
+                                    <form asp-action="CancelarSuspensao" asp-route-id="@aluno.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Cancelar Suspensão"
+                                                onclick="return confirm('Cancelar a suspensão de @aluno.Nome?')">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a asp-action="SuspenderAluno" asp-route-id="@aluno.Id"
+                                       class="btn btn-sm btn-outline-warning" title="Suspender">
+                                        <i class="bi bi-slash-circle"></i>
+                                    </a>
+                                }
+                            </div>
                         </td>
                     </tr>
                 }
                 @if (!Model.Any())
                 {
                     <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             <i class="bi bi-people" style="font-size:2rem;opacity:0.3;"></i>
-                            <p class="mt-2 mb-0">Nenhum aluno cadastrado.</p>
+                            <p class="mt-2 mb-0">Nenhum aluno encontrado.</p>
                         </td>
                     </tr>
                 }

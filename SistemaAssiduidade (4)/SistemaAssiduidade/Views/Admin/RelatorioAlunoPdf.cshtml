@@ -1,0 +1,167 @@
+@model HistoricoAlunoViewModel
+@{
+    ViewData["Title"] = $"Relatório — {Model.Aluno.Nome}";
+    Layout = "_PrintLayout";
+}
+
+<div class="report-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <div class="school-name">Sistema de Assiduidade Escolar</div>
+            <div class="report-title">Relatório de Frequência Individual</div>
+        </div>
+        <div class="text-end">
+            <div style="font-size:0.75rem;color:#64748b;">Emitido em</div>
+            <div style="font-weight:600;">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</div>
+            <div style="font-size:0.75rem;color:#64748b;">Período: @Model.DataInicio.ToString("dd/MM/yyyy") – @Model.DataFim.ToString("dd/MM/yyyy")</div>
+        </div>
+    </div>
+</div>
+
+@* Student info *@
+<div class="row g-3 mb-4">
+    <div class="col-6">
+        <table style="font-size:0.82rem;width:100%;">
+            <tr><td style="color:#64748b;width:35%;">Nome</td><td style="font-weight:600;">@Model.Aluno.Nome</td></tr>
+            <tr><td style="color:#64748b;">Matrícula</td><td><code>@Model.Aluno.Matricula</code></td></tr>
+            <tr><td style="color:#64748b;">Classe</td><td>@(Model.Aluno.Classe?.Nome ?? "—")</td></tr>
+            <tr><td style="color:#64748b;">Turma</td><td>@(Model.Aluno.Turma?.Nome ?? "—")</td></tr>
+            <tr><td style="color:#64748b;">Curso</td><td>@(Model.Aluno.Turma?.Curso?.Nome ?? "—")</td></tr>
+            <tr>
+                <td style="color:#64748b;">Fingerprint</td>
+                <td>@(Model.Fingerprint != null ? Model.Fingerprint.Numero.ToString() : "Não vinculado")</td>
+            </tr>
+            @if (Model.Aluno.Suspenso)
+            {
+                <tr>
+                    <td style="color:#64748b;">Estado</td>
+                    <td><span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-size:0.72rem;">Suspenso</span></td>
+                </tr>
+            }
+        </table>
+    </div>
+    <div class="col-6">
+        <div class="row g-2">
+            <div class="col-6">
+                <div class="stat-box text-center">
+                    <div class="stat-label">Total de Aulas</div>
+                    <div style="font-size:1.8rem;font-weight:800;">@Model.TotalAulas</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-box text-center">
+                    <div class="stat-label">Presenças</div>
+                    <div style="font-size:1.8rem;font-weight:800;color:#16a34a;">@Model.TotalPresencas</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-box text-center">
+                    <div class="stat-label">Faltas</div>
+                    <div style="font-size:1.8rem;font-weight:800;color:#dc2626;">@Model.TotalFaltas</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-box text-center">
+                    <div class="stat-label">% Frequência</div>
+                    <div style="font-size:1.8rem;font-weight:800;color:@(Model.PercentualPresenca>=75?"#16a34a":"#dc2626");">
+                        @Model.PercentualPresenca%
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-2" style="background:#f1f5f9;border-radius:4px;height:8px;overflow:hidden;">
+            <div style="background:@(Model.PercentualPresenca>=75?"#22c55e":"#ef4444");height:100%;width:@Model.PercentualPresenca%;"></div>
+        </div>
+        <div class="d-flex justify-content-between" style="font-size:0.7rem;color:#64748b;margin-top:2px;">
+            <span>0%</span>
+            <span class="fw-bold">@Model.PercentualPresenca%</span>
+            <span>100%</span>
+        </div>
+        @if (Model.PercentualPresenca < 75)
+        {
+            <div style="background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:4px;font-size:0.78rem;margin-top:8px;">
+                <strong>Atenção:</strong> Frequência abaixo do mínimo de 75%.
+            </div>
+        }
+    </div>
+</div>
+
+@* Presences table *@
+@if (Model.Presencas.Any())
+{
+    <h6 style="font-weight:700;margin-bottom:0.5rem;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#1e293b;">
+        Registro de Presenças e Faltas
+    </h6>
+    <table class="mb-4">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Turma</th>
+                <th>Curso</th>
+                <th>Professor</th>
+                <th>Status</th>
+                <th>Observação</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Presencas)
+            {
+                <tr>
+                    <td>@p.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@(p.Turma?.Nome ?? "—")</td>
+                    <td>@(p.Turma?.Curso?.Nome ?? "—")</td>
+                    <td>@(p.Professor?.Nome ?? "—")</td>
+                    <td>
+                        @if (p.Presente)
+                        {
+                            <span class="badge-presente">Presente</span>
+                        }
+                        else
+                        {
+                            <span class="badge-falta">Falta</span>
+                        }
+                    </td>
+                    <td>@(p.Observacao ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* Access records table *@
+@if (Model.RegistrosAcesso.Any())
+{
+    <h6 style="font-weight:700;margin-bottom:0.5rem;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#1e293b;">
+        Registros de Entrada e Saída
+    </h6>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Fingerprint</th>
+                <th>Entrada</th>
+                <th>Saída</th>
+                <th>Duração</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.RegistrosAcesso)
+            {
+                var duracao = r.HoraSaida.HasValue
+                    ? (r.HoraSaida.Value - r.HoraEntrada).ToString(@"hh\:mm")
+                    : "Em curso";
+                <tr>
+                    <td>@r.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@r.FingerNumero</td>
+                    <td>@r.HoraEntrada.ToString("HH:mm")</td>
+                    <td>@(r.HoraSaida.HasValue ? r.HoraSaida.Value.ToString("HH:mm") : "—")</td>
+                    <td>@duracao</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:0.72rem;color:#94a3b8;text-align:center;">
+    Relatório gerado pelo Sistema de Assiduidade Escolar &bull; @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+</div>

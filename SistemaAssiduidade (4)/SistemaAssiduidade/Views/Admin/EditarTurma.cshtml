@@ -1,7 +1,8 @@
-@model Turma
+@model EditarTurmaViewModel
 @{
     ViewData["Title"] = "Editar Turma";
-    var nomesDisponiveis = ViewBag.NomesDisponiveis as string[] ?? Array.Empty<string>();
+    var classesJson = ViewBag.ClassesJson as string ?? "[]";
+    var cursosJson  = ViewBag.CursosJson  as string ?? "[]";
 }
 
 <div class="page-header">
@@ -12,43 +13,66 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-body p-4">
-                <form asp-action="EditarTurma" method="post">
+                <form asp-action="EditarTurma" method="post" id="formTurma">
                     <input type="hidden" asp-for="Id" />
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
 
                     <div class="mb-3">
-                        <label asp-for="CursoId" class="form-label fw-semibold">Curso</label>
-                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" class="form-select">
-                            <option value="">— Selecione o curso —</option>
-                        </select>
-                        <span asp-validation-for="CursoId" class="text-danger small"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="ClasseId" class="form-label fw-semibold">Classe (opcional)</label>
-                        <select asp-for="ClasseId" asp-items="ViewBag.Classes" class="form-select">
-                            <option value="">— Sem classe específica —</option>
+                        <label asp-for="ClasseId" class="form-label fw-semibold">Classe <span class="text-danger">*</span></label>
+                        <select asp-for="ClasseId" asp-items="ViewBag.Classes" id="selectClasse" class="form-select">
+                            <option value="">— Selecione a classe —</option>
                         </select>
                         <span asp-validation-for="ClasseId" class="text-danger small"></span>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Nome" class="form-label fw-semibold">Turma</label>
-                        <select asp-for="Nome" class="form-select">
-                            <option value="">— Selecione a turma —</option>
-                            @foreach (var nome in nomesDisponiveis)
-                            {
-                                <option value="@nome" selected="@(Model.Nome == nome ? "selected" : null)">@nome</option>
-                            }
+
+                    <div id="secaoCurso" class="mb-3" style="display:none">
+                        <label asp-for="CursoId" class="form-label fw-semibold">Curso <span class="text-danger">*</span></label>
+                        <select asp-for="CursoId" asp-items="ViewBag.Cursos" id="selectCurso" class="form-select">
+                            <option value="">— Selecione o curso —</option>
                         </select>
-                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                        <span asp-validation-for="CursoId" class="text-danger small"></span>
+                        <div class="form-text">Obrigatório para classes 10ª a 13ª.</div>
                     </div>
+
+                    <div id="secaoLetra" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold">Letra da Turma <span class="text-danger">*</span></label>
+                        <select id="selectLetra" class="form-select">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                            <option value="F">F</option>
+                            <option value="G">G</option>
+                            <option value="H">H</option>
+                            <option value="I">I</option>
+                            <option value="J">J</option>
+                        </select>
+                    </div>
+
+                    <div id="secaoNumero" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold">Número da Turma <span class="text-danger">*</span></label>
+                        <input type="number" id="inputNumero" class="form-control" min="1" max="20" value="1" />
+                    </div>
+
+                    <div id="secaoPreview" class="mb-3" style="display:none">
+                        <label class="form-label fw-semibold text-muted small">Código gerado</label>
+                        <div class="alert alert-info py-2 mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-tag-fill"></i>
+                            <strong id="previewNome" class="fs-5">—</strong>
+                        </div>
+                    </div>
+
+                    <input type="hidden" asp-for="Nome" id="inputNome" />
+
                     <div class="mb-4">
-                        <label asp-for="AnoLetivo" class="form-label fw-semibold"></label>
+                        <label asp-for="AnoLetivo" class="form-label fw-semibold">Ano Letivo</label>
                         <input asp-for="AnoLetivo" class="form-control" type="number" min="2020" max="2099" />
                         <span asp-validation-for="AnoLetivo" class="text-danger small"></span>
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary px-4">
+                        <button type="submit" class="btn btn-primary px-4" id="btnSubmit">
                             <i class="bi bi-check-lg me-1"></i>Salvar Alterações
                         </button>
                         <a asp-action="Turmas" class="btn btn-outline-secondary">Cancelar</a>
@@ -60,5 +84,102 @@
 </div>
 
 @section Scripts {
-    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+<script>
+    const classesData  = @Html.Raw(classesJson);
+    const cursosData   = @Html.Raw(cursosJson);
+    const nomeAtual    = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Nome));
+    const classeNumAtual = @Model.ClasseNumero;
+
+    const selectClasse = document.getElementById('selectClasse');
+    const selectCurso  = document.getElementById('selectCurso');
+    const selectLetra  = document.getElementById('selectLetra');
+    const inputNumero  = document.getElementById('inputNumero');
+    const inputNome    = document.getElementById('inputNome');
+    const previewNome  = document.getElementById('previewNome');
+    const btnSubmit    = document.getElementById('btnSubmit');
+
+    const secaoCurso   = document.getElementById('secaoCurso');
+    const secaoLetra   = document.getElementById('secaoLetra');
+    const secaoNumero  = document.getElementById('secaoNumero');
+    const secaoPreview = document.getElementById('secaoPreview');
+
+    function getClasseNumero() {
+        const id = parseInt(selectClasse.value);
+        const c  = classesData.find(x => x.Id === id);
+        return c ? c.Numero : null;
+    }
+
+    function updateNomeBasico() {
+        const letra = selectLetra.value;
+        inputNome.value         = letra;
+        previewNome.textContent = letra;
+    }
+
+    function updateNomeTecnico() {
+        const classeId = parseInt(selectClasse.value);
+        const c        = classesData.find(x => x.Id === classeId);
+        const cursoId  = parseInt(selectCurso.value);
+        const curso    = cursosData.find(x => x.Id === cursoId);
+        const num      = inputNumero.value || '1';
+
+        if (c && curso) {
+            const nome = `${c.Numero}ª${curso.Abreviacao}${num}`;
+            inputNome.value         = nome;
+            previewNome.textContent = nome;
+        } else {
+            inputNome.value         = '';
+            previewNome.textContent = '—';
+        }
+    }
+
+    function updateForm() {
+        const num = getClasseNumero();
+        if (num === null) {
+            secaoCurso.style.display   = 'none';
+            secaoLetra.style.display   = 'none';
+            secaoNumero.style.display  = 'none';
+            secaoPreview.style.display = 'none';
+            return;
+        }
+        if (num <= 9) {
+            secaoCurso.style.display   = 'none';
+            secaoLetra.style.display   = '';
+            secaoNumero.style.display  = 'none';
+            secaoPreview.style.display = '';
+            // Restore current letter if class hasn't changed
+            if (nomeAtual && nomeAtual.length === 1) {
+                selectLetra.value = nomeAtual;
+            }
+            updateNomeBasico();
+        } else {
+            secaoCurso.style.display   = '';
+            secaoLetra.style.display   = 'none';
+            secaoNumero.style.display  = '';
+            secaoPreview.style.display = '';
+            // Try to extract the number from current name for same class
+            if (classeNumAtual === num) {
+                const match = nomeAtual.match(/\d+$/);
+                if (match) inputNumero.value = match[0];
+            }
+            updateNomeTecnico();
+        }
+    }
+
+    selectClasse.addEventListener('change', updateForm);
+    selectCurso.addEventListener('change', updateNomeTecnico);
+    selectLetra.addEventListener('change', updateNomeBasico);
+    inputNumero.addEventListener('input', updateNomeTecnico);
+
+    // Ensure hidden field always has the correct value before submit
+    document.getElementById('formTurma').addEventListener('submit', () => {
+        if (!inputNome.value && nomeAtual) {
+            inputNome.value = nomeAtual;
+        }
+    });
+
+    updateForm();
+    // Also make sure previewNome shows the existing name initially
+    if (inputNome.value) previewNome.textContent = inputNome.value;
+</script>
 }

@@ -1,0 +1,203 @@
+@model IEnumerable<RegistroAcesso>
+@{
+    ViewData["Title"] = "Registros de Acesso";
+    DateTime data = ViewBag.Data ?? DateTime.Today;
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-door-open me-2 text-purple" style="color:#7c3aed;"></i>Registros de Acesso</h1>
+        <p>Entradas e saídas dos alunos por fingerprint.</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalRegistrar">
+        <i class="bi bi-plus-lg me-1"></i> Registrar Entrada
+    </button>
+</div>
+
+@* Filtros *@
+<div class="card mb-4">
+    <div class="card-body py-2 px-4">
+        <form method="get" class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label mb-0 fw-semibold small text-muted">Data</label>
+                <input type="date" name="data" class="form-control form-control-sm"
+                       value="@data.ToString("yyyy-MM-dd")" style="width:160px;" />
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label mb-0 fw-semibold small text-muted">Aluno</label>
+                <select name="alunoId" asp-items="ViewBag.Alunos" class="form-select form-select-sm" style="width:220px;">
+                    <option value="">— Todos —</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-search me-1"></i>Filtrar</button>
+            <a asp-action="RegistrosAcesso" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x"></i></a>
+        </form>
+    </div>
+</div>
+
+@* Stats *@
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="stat-label">Total de Entradas</div>
+            <div class="stat-number">@Model.Count()</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="stat-label">Ainda na Escola</div>
+            <div class="stat-number text-success">@Model.Count(r => !r.HoraSaida.HasValue)</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-card">
+            <div class="stat-label">Saíram</div>
+            <div class="stat-number text-secondary">@Model.Count(r => r.HoraSaida.HasValue)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header px-4 py-3 d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-bold">@data.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"))</h6>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="px-4 py-3">Aluno</th>
+                    <th>Fingerprint</th>
+                    <th>Entrada</th>
+                    <th>Saída</th>
+                    <th>Duração</th>
+                    <th class="text-end px-4">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var duracao = r.HoraSaida.HasValue
+                        ? (r.HoraSaida.Value - r.HoraEntrada).ToString(@"hh\:mm")
+                        : "Em curso";
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:32px;height:32px;background:#f3e8ff;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-person-fill" style="color:#7c3aed;font-size:0.85rem;"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">@(r.Aluno?.Nome ?? "—")</div>
+                                    <code class="text-muted" style="font-size:0.75rem;">@(r.Aluno?.Matricula ?? "")</code>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="align-middle">
+                            <span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;">
+                                <i class="bi bi-fingerprint me-1"></i>@r.FingerNumero
+                            </span>
+                        </td>
+                        <td class="align-middle">
+                            <span class="badge" style="background:#dcfce7;color:#166534;">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>@r.HoraEntrada.ToString("HH:mm")
+                            </span>
+                        </td>
+                        <td class="align-middle">
+                            @if (r.HoraSaida.HasValue)
+                            {
+                                <span class="badge" style="background:#fee2e2;color:#991b1b;">
+                                    <i class="bi bi-box-arrow-right me-1"></i>@r.HoraSaida.Value.ToString("HH:mm")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Em curso</span>
+                            }
+                        </td>
+                        <td class="align-middle text-muted">@duracao</td>
+                        <td class="align-middle text-end px-4">
+                            <div class="d-flex gap-1 justify-content-end">
+                                @if (!r.HoraSaida.HasValue)
+                                {
+                                    <form asp-action="RegistrarSaida" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Registrar Saída">
+                                            <i class="bi bi-box-arrow-right"></i> Saída
+                                        </button>
+                                    </form>
+                                }
+                                @if (r.Aluno != null)
+                                {
+                                    <a asp-action="HistoricoAluno" asp-route-id="@r.AlunoId"
+                                       class="btn btn-sm btn-outline-info" title="Histórico">
+                                        <i class="bi bi-clock-history"></i>
+                                    </a>
+                                }
+                                <form asp-action="ExcluirRegistroAcesso" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Remover"
+                                            onclick="return confirm('Remover este registro?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-door-closed" style="font-size:2rem;opacity:0.3;"></i>
+                            <p class="mt-2 mb-0">Nenhum registro de acesso para esta data.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Modal registrar entrada *@
+<div class="modal fade" id="modalRegistrar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-box-arrow-in-right me-2 text-success"></i>Registrar Entrada
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="RegistrarAcesso" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Aluno</label>
+                        <select name="AlunoId" class="form-select" required>
+                            <option value="">— Selecione o aluno —</option>
+                            @foreach (var item in (ViewBag.Alunos as SelectList ?? new SelectList(Enumerable.Empty<object>())))
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nº Fingerprint</label>
+                        <input type="number" name="FingerNumero" class="form-control"
+                               placeholder="Número do fingerprint" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hora de Entrada</label>
+                        <input type="datetime-local" name="HoraEntrada" class="form-control"
+                               value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i>Registrar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

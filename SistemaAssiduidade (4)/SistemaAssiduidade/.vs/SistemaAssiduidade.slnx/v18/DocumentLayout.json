@@ -1,20 +1,7 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\CriarCurso.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\Admin\\CriarCurso.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Controllers\\AdminController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Controllers\\AdminController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\Cursos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\Admin\\Cursos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    }
-  ],
+  "WorkspaceRootPath": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (6)\\SistemaAssiduidade\\",
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -22,46 +9,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": -1,
           "Children": [
             {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "CriarCurso.cshtml",
-              "DocumentMoniker": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\CriarCurso.cshtml",
-              "RelativeDocumentMoniker": "Views\\Admin\\CriarCurso.cshtml",
-              "ToolTip": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\CriarCurso.cshtml",
-              "RelativeToolTip": "Views\\Admin\\CriarCurso.cshtml",
-              "ViewState": "AgIAAB4AAAAAAAAAAAAAACQAAABKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-05-19T22:16:33.318Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "AdminController.cs",
-              "DocumentMoniker": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Controllers\\AdminController.cs",
-              "RelativeDocumentMoniker": "Controllers\\AdminController.cs",
-              "ToolTip": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Controllers\\AdminController.cs",
-              "RelativeToolTip": "Controllers\\AdminController.cs",
-              "ViewState": "AgIAAA0CAAAAAAAAAAAAAEACAAA9AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-19T22:14:43.027Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Cursos.cshtml",
-              "DocumentMoniker": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\Cursos.cshtml",
-              "RelativeDocumentMoniker": "Views\\Admin\\Cursos.cshtml",
-              "ToolTip": "C:\\Users\\delci\\Downloads\\SistemaAssiduidade (4)\\SistemaAssiduidade\\Views\\Admin\\Cursos.cshtml",
-              "RelativeToolTip": "Views\\Admin\\Cursos.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAxAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-05-19T22:13:42.357Z",
-              "EditorCaption": ""
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
             }
           ]
         }

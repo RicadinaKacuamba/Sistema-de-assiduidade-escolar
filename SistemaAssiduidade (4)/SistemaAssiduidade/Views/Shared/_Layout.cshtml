@@ -22,16 +22,12 @@
             top: 0; left: 0;
             display: flex; flex-direction: column;
             z-index: 100;
-            transition: transform 0.3s;
         }
         .sidebar-brand {
             padding: 1.5rem 1.25rem 1rem;
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
-        .sidebar-brand h5 {
-            color: #fff; font-weight: 700; font-size: 1rem;
-            margin: 0; letter-spacing: 0.02em;
-        }
+        .sidebar-brand h5 { color: #fff; font-weight: 700; font-size: 1rem; margin: 0; letter-spacing: 0.02em; }
         .sidebar-brand small { color: rgba(255,255,255,0.45); font-size: 0.75rem; }
         .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
         .sidebar-section {
@@ -43,14 +39,11 @@
         .sidebar-nav .nav-link {
             color: rgba(255,255,255,0.65);
             padding: 0.55rem 1.25rem;
-            border-radius: 0;
             display: flex; align-items: center; gap: 0.7rem;
-            font-size: 0.875rem;
-            transition: all 0.15s;
+            font-size: 0.875rem; transition: all 0.15s;
         }
         .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active {
-            color: #fff;
-            background: rgba(255,255,255,0.08);
+            color: #fff; background: rgba(255,255,255,0.08);
         }
         .sidebar-nav .nav-link.active { border-left: 3px solid var(--accent); }
         .sidebar-nav .nav-link i { width: 1.1rem; text-align: center; }
@@ -59,15 +52,8 @@
             border-top: 1px solid rgba(255,255,255,0.08);
         }
         .sidebar-footer .user-name { color: #fff; font-size: 0.85rem; font-weight: 600; }
-        .sidebar-footer .user-role {
-            color: rgba(255,255,255,0.45);
-            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
-        }
-        .main-content {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-            padding: 2rem;
-        }
+        .sidebar-footer .user-role { color: rgba(255,255,255,0.45); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; padding: 2rem; }
         .page-header { margin-bottom: 1.5rem; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0; }
         .page-header p { color: #64748b; margin: 0.25rem 0 0; font-size: 0.875rem; }
@@ -77,8 +63,8 @@
         .stat-card .stat-number { font-size: 2rem; font-weight: 800; color: #1e293b; }
         .stat-card .stat-label { color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
         .stat-card .stat-icon { width: 48px; height: 48px; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
-        .badge-presente { background: #dcfce7; color: #166534; }
-        .badge-falta { background: #fee2e2; color: #991b1b; }
+        .badge-presente { background: #dcfce7; color: #166534; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; }
+        .badge-falta { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; }
         .btn-primary { background: var(--accent); border-color: var(--accent); }
         .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
         .table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 600; }
@@ -105,49 +91,57 @@
                 </div>
             </div>
             <nav class="sidebar-nav">
+                @{
+                    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+                    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+                }
                 @if (User.IsInRole("Admin"))
                 {
                     <div class="sidebar-section">Principal</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "active" : "")"
+                    <a class="nav-link @(action == "Dashboard" && ctrl == "Admin" ? "active" : "")"
                        href="@Url.Action("Dashboard","Admin")">
                         <i class="bi bi-speedometer2"></i> Dashboard
                     </a>
                     <div class="sidebar-section mt-2">Gestão</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Professor") == true) && ViewContext.RouteData.Values["action"]?.ToString() != "AtribuirProfessor" ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Professor") && action != "AtribuirProfessor" ? "active" : "")"
                        href="@Url.Action("Professores","Admin")">
                         <i class="bi bi-person-badge"></i> Professores
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Aluno") == true ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Aluno") && !action.Contains("Relatorio") ? "active" : "")"
                        href="@Url.Action("Alunos","Admin")">
                         <i class="bi bi-people"></i> Alunos
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Classe") == true ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Classe") ? "active" : "")"
                        href="@Url.Action("Classes","Admin")">
                         <i class="bi bi-layers"></i> Classes
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Turma") == true && ViewContext.RouteData.Values["action"]?.ToString() != "AtribuirProfessor" ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Turma") && action != "AtribuirProfessor" ? "active" : "")"
                        href="@Url.Action("Turmas","Admin")">
                         <i class="bi bi-collection"></i> Turmas
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Curso") == true ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Curso") ? "active" : "")"
                        href="@Url.Action("Cursos","Admin")">
                         <i class="bi bi-book"></i> Cursos
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Disciplina") == true ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Disciplina") ? "active" : "")"
                        href="@Url.Action("Disciplinas","Admin")">
                         <i class="bi bi-journal-bookmark"></i> Disciplinas
                     </a>
                     <div class="sidebar-section mt-2">Operações</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "AtribuirProfessor" ? "active" : "")"
+                    <a class="nav-link @(action == "RegistrosAcesso" ? "active" : "")"
+                       href="@Url.Action("RegistrosAcesso","Admin")">
+                        <i class="bi bi-door-open"></i> Entradas &amp; Saídas
+                    </a>
+                    <a class="nav-link @(action == "AtribuirProfessor" ? "active" : "")"
                        href="@Url.Action("AtribuirProfessor","Admin")">
                         <i class="bi bi-calendar-check"></i> Atribuir Professor
                     </a>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()?.Contains("Relatorio") == true ? "active" : "")"
+                    <a class="nav-link @(action.Contains("Relatorio") && !action.Contains("Pdf") ? "active" : "")"
                        href="@Url.Action("Relatorios","Admin")">
                         <i class="bi bi-bar-chart"></i> Relatórios
                     </a>
                     <div class="sidebar-section mt-2">Sistema</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Administradores" ? "active" : "")"
+                    <a class="nav-link @(action == "Administradores" ? "active" : "")"
                        href="@Url.Action("Administradores","Admin")">
                         <i class="bi bi-shield-lock"></i> Administradores
                     </a>
@@ -155,12 +149,12 @@
                 else
                 {
                     <div class="sidebar-section">Principal</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                    <a class="nav-link @(action == "Dashboard" ? "active" : "")"
                        href="@Url.Action("Dashboard","Professor")">
                         <i class="bi bi-speedometer2"></i> Dashboard
                     </a>
                     <div class="sidebar-section mt-2">Presença</div>
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Historico" ? "active" : "")"
+                    <a class="nav-link @(action == "Historico" ? "active" : "")"
                        href="@Url.Action("Historico","Professor")">
                         <i class="bi bi-clock-history"></i> Histórico
                     </a>
