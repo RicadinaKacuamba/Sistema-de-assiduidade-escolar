@@ -8,185 +8,188 @@ build_property.ProjectTypeGuids =
 build_property.InvariantGlobalization = 
 build_property.PlatformNeutralAssembly = 
 build_property.EnforceExtendedAnalyzerRules = 
-build_property.EntryPointFilePath = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = SistemaAssiduidade
 build_property.RootNamespace = SistemaAssiduidade
-build_property.ProjectDir = C:\Users\delci\Downloads\SistemaAssiduidade (6)\SistemaAssiduidade\
+build_property.ProjectDir = C:\Users\LENOVO\Desktop\TCC\SistemaAssiduidade (4)\SistemaAssiduidade\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\delci\Downloads\SistemaAssiduidade (6)\SistemaAssiduidade
+build_property.MSBuildProjectDirectory = C:\Users\LENOVO\Desktop\TCC\SistemaAssiduidade (4)\SistemaAssiduidade
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Administradores.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Administradores.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQWRtaW5pc3RyYWRvcmVzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Alunos.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Alunos.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQWx1bm9zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/AtribuirProfessor.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/AtribuirProfessor.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQXRyaWJ1aXJQcm9mZXNzb3IuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Classes.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Classes.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ2xhc3Nlcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarAdmin.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarAdmin.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJBZG1pbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarAluno.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarAluno.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJBbHVuby5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarClasse.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarClasse.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJDbGFzc2UuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarCurso.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarCurso.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJDdXJzby5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarDisciplina.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarDisciplina.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJEaXNjaXBsaW5hLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarProfessor.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarProfessor.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJQcm9mZXNzb3IuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/CriarTurma.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/CriarTurma.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JpYXJUdXJtYS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Cursos.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Cursos.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3Vyc29zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Dashboard.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGFzaGJvYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/DetalhesTurma.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/DetalhesTurma.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGV0YWxoZXNUdXJtYS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Disciplinas.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Disciplinas.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGlzY2lwbGluYXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarAluno.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarAluno.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyQWx1bm8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarClasse.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarClasse.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyQ2xhc3NlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarCurso.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarCurso.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyQ3Vyc28uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarDisciplina.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarDisciplina.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyRGlzY2lwbGluYS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarProfessor.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarProfessor.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyUHJvZmVzc29yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/EditarTurma.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/EditarTurma.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdGFyVHVybWEuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/HistoricoAluno.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/HistoricoAluno.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSGlzdG9yaWNvQWx1bm8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Professores.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Horarios.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSG9yYXJpb3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Professores.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUHJvZmVzc29yZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/RegistrosAcesso.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/RegistrosAcesso.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVnaXN0cm9zQWNlc3NvLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/RelatorioAlunoPdf.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/RelatorioAlunoPdf.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVsYXRvcmlvQWx1bm9QZGYuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Relatorios.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Relatorios.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVsYXRvcmlvcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/RelatorioTurma.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/RelatorioTurma.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVsYXRvcmlvVHVybWEuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/SuspenderAluno.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/SuspenderAluno.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3VzcGVuZGVyQWx1bm8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Admin/Turmas.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Admin/Turmas.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVHVybWFzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Auth/AcessoNegado.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Auth/AcessoNegado.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxBY2Vzc29OZWdhZG8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Auth/Login.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Auth/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Home/Index.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Home/Privacy.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Professor/Dashboard.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Professor/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmVzc29yXERhc2hib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Professor/Historico.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Professor/Historico.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmVzc29yXEhpc3Rvcmljby5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Professor/MarcarPresenca.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Professor/MarcarPresenca.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmVzc29yXE1hcmNhclByZXNlbmNhLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Shared/Error.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Shared/_Layout.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Shared/_PrintLayout.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Shared/_PrintLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QcmludExheW91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/_ViewImports.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/delci/Downloads/SistemaAssiduidade (6)/SistemaAssiduidade/Views/_ViewStart.cshtml]
+[C:/Users/LENOVO/Desktop/TCC/SistemaAssiduidade (4)/SistemaAssiduidade/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

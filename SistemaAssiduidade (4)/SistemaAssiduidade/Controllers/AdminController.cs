@@ -124,7 +124,7 @@ public class AdminController : Controller
     {
         var query = _context.Alunos
             .Include(a => a.Turma).ThenInclude(t => t!.Curso)
-            .Include(a => a.Classe)
+            .Include(a => a.Classe).ThenInclude(c => c!.Curso)
             .Include(a => a.Fingerprint)
             .Where(a => a.Ativo)
             .AsQueryable();
@@ -142,8 +142,13 @@ public class AdminController : Controller
 
     private async Task<SelectList> GetClassesSelectList(int? selectedId = null)
     {
-        var classes = await _context.Classes.OrderBy(c => c.Numero).ToListAsync();
-        return new SelectList(classes, "Id", "Nome", selectedId);
+        var classes = await _context.Classes.Include(c => c.Curso).OrderBy(c => c.Numero).ToListAsync();
+        var listaFormatada = classes.Select(c => new
+        {
+            Id = c.Id,
+            Nome = c.Curso != null ? $"{c.Nome} — {c.Curso.Nome}" : c.Nome
+        }).ToList();
+        return new SelectList(listaFormatada, "Id", "Nome", selectedId);
     }
 
     public async Task<IActionResult> CriarAluno()
@@ -506,16 +511,18 @@ public class AdminController : Controller
 
     public async Task<IActionResult> CriarClasse()
     {
-        var numerosExistentes = await _context.Classes.Select(c => c.Numero).ToListAsync();
-        var disponiveis = Enumerable.Range(1, 13).Where(n => !numerosExistentes.Contains(n)).ToList();
+        var numerosExistentesBasicos = await _context.Classes
+            .Where(c => c.Numero <= 9)
+            .Select(c => c.Numero)
+            .ToListAsync();
+        
+        var disponiveis = Enumerable.Range(1, 9)
+            .Where(n => !numerosExistentesBasicos.Contains(n))
+            .ToList();
 
-        if (!disponiveis.Any())
-        {
-            TempData["Erro"] = "Todas as classes (1ª a 13ª) já foram cadastradas.";
-            return RedirectToAction(nameof(Classes));
-        }
+        disponiveis.AddRange(new[] { 10, 11, 12, 13 });
 
-        ViewBag.ClassesDisponiveis = disponiveis;
+        ViewBag.ClassesDisponiveis = disponiveis.OrderBy(n => n).ToList();
         ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome");
         return View(new CriarClasseViewModel());
     }
@@ -526,19 +533,39 @@ public class AdminController : Controller
     {
         if (!ModelState.IsValid)
         {
-            var nums = await _context.Classes.Select(c => c.Numero).ToListAsync();
-            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !nums.Contains(n)).ToList();
+            var numsExistentes = await _context.Classes.Where(c => c.Numero <= 9).Select(c => c.Numero).ToListAsync();
+            var disponiveis = Enumerable.Range(1, 9).Where(n => !numsExistentes.Contains(n)).ToList();
+            disponiveis.AddRange(new[] { 10, 11, 12, 13 });
+            ViewBag.ClassesDisponiveis = disponiveis.OrderBy(n => n).ToList();
             ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
             return View(model);
         }
 
-        if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero))
+        if (model.Numero < 10)
         {
-            ModelState.AddModelError("Numero", $"A {Classe.GetNome(model.Numero)} já foi cadastrada.");
-            var nums = await _context.Classes.Select(c => c.Numero).ToListAsync();
-            ViewBag.ClassesDisponiveis = Enumerable.Range(1, 13).Where(n => !nums.Contains(n)).ToList();
-            ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
-            return View(model);
+            if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero))
+            {
+                ModelState.AddModelError("Numero", $"A {Classe.GetNome(model.Numero)} já foi cadastrada.");
+                var numsExistentes = await _context.Classes.Where(c => c.Numero <= 9).Select(c => c.Numero).ToListAsync();
+                var disponiveis = Enumerable.Range(1, 9).Where(n => !numsExistentes.Contains(n)).ToList();
+                disponiveis.AddRange(new[] { 10, 11, 12, 13 });
+                ViewBag.ClassesDisponiveis = disponiveis.OrderBy(n => n).ToList();
+                ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
+                return View(model);
+            }
+        }
+        else
+        {
+            if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero && c.CursoId == model.CursoId))
+            {
+                ModelState.AddModelError("CursoId", $"A {Classe.GetNome(model.Numero)} para o curso selecionado já foi cadastrada.");
+                var numsExistentes = await _context.Classes.Where(c => c.Numero <= 9).Select(c => c.Numero).ToListAsync();
+                var disponiveis = Enumerable.Range(1, 9).Where(n => !numsExistentes.Contains(n)).ToList();
+                disponiveis.AddRange(new[] { 10, 11, 12, 13 });
+                ViewBag.ClassesDisponiveis = disponiveis.OrderBy(n => n).ToList();
+                ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
+                return View(model);
+            }
         }
 
         _context.Classes.Add(new Classe
@@ -573,6 +600,25 @@ public class AdminController : Controller
         var classe = await _context.Classes.FindAsync(model.Id);
         if (classe == null) return NotFound();
 
+        if (model.Numero < 10)
+        {
+            if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero && c.Id != model.Id))
+            {
+                ModelState.AddModelError("Numero", $"A {Classe.GetNome(model.Numero)} já foi cadastrada.");
+                ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
+                return View(model);
+            }
+        }
+        else
+        {
+            if (await _context.Classes.AnyAsync(c => c.Numero == model.Numero && c.CursoId == model.CursoId && c.Id != model.Id))
+            {
+                ModelState.AddModelError("CursoId", $"A {Classe.GetNome(model.Numero)} para o curso selecionado já foi cadastrada.");
+                ViewBag.Cursos = new SelectList(await _context.Cursos.OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", model.CursoId);
+                return View(model);
+            }
+        }
+
         classe.CursoId = model.Numero >= 10 ? model.CursoId : null;
         classe.Nome = Classe.GetNome(model.Numero);
         await _context.SaveChangesAsync();
@@ -597,14 +643,20 @@ public class AdminController : Controller
 
     private async Task LoadTurmaViewData(int? selectedClasseId = null, int? selectedCursoId = null)
     {
-        var classes = await _context.Classes.OrderBy(c => c.Numero).ToListAsync();
+        var classes = await _context.Classes.Include(c => c.Curso).OrderBy(c => c.Numero).ToListAsync();
         var cursos = await _context.Cursos.OrderBy(c => c.Nome).ToListAsync();
 
-        ViewBag.Classes = new SelectList(classes, "Id", "Nome", selectedClasseId);
+        var classesFormatadas = classes.Select(c => new
+        {
+            Id = c.Id,
+            Nome = c.Curso != null ? $"{c.Nome} — {c.Curso.Nome}" : c.Nome
+        }).ToList();
+
+        ViewBag.Classes = new SelectList(classesFormatadas, "Id", "Nome", selectedClasseId);
         ViewBag.Cursos = new SelectList(cursos, "Id", "Nome", selectedCursoId);
 
         ViewBag.ClassesJson = JsonSerializer.Serialize(
-            classes.Select(c => new { c.Id, c.Numero, c.Nome }));
+            classes.Select(c => new { c.Id, c.Numero, c.Nome, c.CursoId }));
         ViewBag.CursosJson = JsonSerializer.Serialize(
             cursos.Select(c => new { c.Id, c.Nome, Abreviacao = Curso.GetAbreviacao(c.Nome) }));
     }
@@ -1042,5 +1094,136 @@ public class AdminController : Controller
         ViewBag.DataFim = fim;
 
         return View(presencas);
+    }
+
+    // ==================== HORÁRIOS SEMANAIS ====================
+    public async Task<IActionResult> Horarios(int? turmaId)
+    {
+        var turmas = await _context.Turmas
+            .Include(t => t.Curso)
+            .Include(t => t.Classe)
+            .OrderBy(t => t.Classe != null ? t.Classe.Numero : 99)
+            .ThenBy(t => t.Nome)
+            .ToListAsync();
+
+        var listaFormatada = turmas.Select(t => new
+        {
+            Id = t.Id,
+            Nome = t.Curso != null ? $"{t.Classe?.Nome} — {t.Curso.Nome} ({t.Nome})" : $"{t.Classe?.Nome} ({t.Nome})"
+        }).ToList();
+
+        ViewBag.Turmas = new SelectList(listaFormatada, "Id", "Nome", turmaId);
+
+        List<HorarioSemanal> horarios = new List<HorarioSemanal>();
+
+        if (turmaId.HasValue)
+        {
+            var queryResult = await _context.HorariosSemanais
+                .Include(h => h.Disciplina)
+                .Include(h => h.Professor)
+                .Where(h => h.TurmaId == turmaId.Value)
+                .ToListAsync();
+
+            horarios = queryResult
+                .OrderBy(h => h.DiaSemana)
+                .ThenBy(h => h.HoraInicio)
+                .ToList();
+
+            ViewBag.SelectedTurma = await _context.Turmas
+                .Include(t => t.Curso)
+                .Include(t => t.Classe)
+                .FirstOrDefaultAsync(t => t.Id == turmaId.Value);
+
+            var turma = ViewBag.SelectedTurma as Turma;
+            ViewBag.Disciplinas = new SelectList(
+                await _context.Disciplinas
+                    .Where(d => d.Ativo && (d.CursoId == null || d.CursoId == turma!.CursoId))
+                    .OrderBy(d => d.Nome)
+                    .ToListAsync(),
+                "Id", "Nome");
+
+            ViewBag.Professores = new SelectList(
+                await _context.Professores.Where(p => p.Ativo).OrderBy(p => p.Nome).ToListAsync(),
+                "Id", "Nome");
+        }
+
+        ViewBag.TurmaId = turmaId;
+        return View(horarios);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CriarHorario(int turmaId, int disciplinaId, int? professorId, int diaSemana, string horaInicio, string horaFim)
+    {
+        if (!TimeSpan.TryParse(horaInicio, out var tInicio) || !TimeSpan.TryParse(horaFim, out var tFim))
+        {
+            TempData["Erro"] = "Horários inválidos.";
+            return RedirectToAction(nameof(Horarios), new { turmaId });
+        }
+
+        if (tFim <= tInicio)
+        {
+            TempData["Erro"] = "A hora de fim deve ser após a hora de início.";
+            return RedirectToAction(nameof(Horarios), new { turmaId });
+        }
+
+        // Verificar conflitos de horário na própria turma
+        var conflito = await _context.HorariosSemanais
+            .AnyAsync(h => h.TurmaId == turmaId && h.DiaSemana == diaSemana
+                        && ((tInicio >= h.HoraInicio && tInicio < h.HoraFim)
+                         || (tFim > h.HoraInicio && tFim <= h.HoraFim)
+                         || (tInicio <= h.HoraInicio && tFim >= h.HoraFim)));
+
+        if (conflito)
+        {
+            TempData["Erro"] = "Existe um conflito de horário para esta turma no dia selecionado.";
+            return RedirectToAction(nameof(Horarios), new { turmaId });
+        }
+
+        // Verificar conflitos de horário do professor
+        if (professorId.HasValue)
+        {
+            var conflitoProfessor = await _context.HorariosSemanais
+                .AnyAsync(h => h.ProfessorId == professorId.Value && h.DiaSemana == diaSemana
+                            && ((tInicio >= h.HoraInicio && tInicio < h.HoraFim)
+                             || (tFim > h.HoraInicio && tFim <= h.HoraFim)
+                             || (tInicio <= h.HoraInicio && tFim >= h.HoraFim)));
+
+            if (conflitoProfessor)
+            {
+                TempData["Erro"] = "O professor selecionado já tem outra aula agendada neste mesmo horário.";
+                return RedirectToAction(nameof(Horarios), new { turmaId });
+            }
+        }
+
+        var novoHorario = new HorarioSemanal
+        {
+            TurmaId = turmaId,
+            DisciplinaId = disciplinaId,
+            ProfessorId = professorId,
+            DiaSemana = diaSemana,
+            HoraInicio = tInicio,
+            HoraFim = tFim
+        };
+
+        _context.HorariosSemanais.Add(novoHorario);
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = "Horário agendado com sucesso!";
+        return RedirectToAction(nameof(Horarios), new { turmaId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExcluirHorario(int id, int turmaId)
+    {
+        var horario = await _context.HorariosSemanais.FindAsync(id);
+        if (horario != null)
+        {
+            _context.HorariosSemanais.Remove(horario);
+            await _context.SaveChangesAsync();
+            TempData["Sucesso"] = "Horário removido com sucesso!";
+        }
+        return RedirectToAction(nameof(Horarios), new { turmaId });
     }
 }

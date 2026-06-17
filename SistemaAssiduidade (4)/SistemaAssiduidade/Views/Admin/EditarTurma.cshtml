@@ -157,6 +157,19 @@
             secaoLetra.style.display   = 'none';
             secaoNumero.style.display  = '';
             secaoPreview.style.display = '';
+
+            // Auto-selecionar e travar o curso se a classe já possuir vínculo
+            const classeId = parseInt(selectClasse.value);
+            const c = classesData.find(x => x.Id === classeId);
+            if (c && c.CursoId) {
+                selectCurso.value = c.CursoId;
+                selectCurso.style.pointerEvents = 'none';
+                selectCurso.style.backgroundColor = '#e9ecef';
+            } else {
+                selectCurso.style.pointerEvents = '';
+                selectCurso.style.backgroundColor = '';
+            }
+
             // Try to extract the number from current name for same class
             if (classeNumAtual === num) {
                 const match = nomeAtual.match(/\d+$/);

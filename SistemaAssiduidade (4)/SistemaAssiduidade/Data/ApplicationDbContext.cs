@@ -21,6 +21,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Disciplina> Disciplinas { get; set; }
     public DbSet<Fingerprint> Fingerprints { get; set; }
     public DbSet<RegistroAcesso> RegistrosAcesso { get; set; }
+    public DbSet<HorarioSemanal> HorariosSemanais { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,7 +36,7 @@ public class ApplicationDbContext : DbContext
             .IsUnique();
 
         modelBuilder.Entity<Classe>()
-            .HasIndex(c => c.Numero)
+            .HasIndex(c => new { c.Numero, c.CursoId })
             .IsUnique();
 
         // Fingerprint: one-to-one with Aluno
@@ -128,6 +129,25 @@ public class ApplicationDbContext : DbContext
             .HasOne(d => d.Curso)
             .WithMany()
             .HasForeignKey(d => d.CursoId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // HorarioSemanal relations
+        modelBuilder.Entity<HorarioSemanal>()
+            .HasOne(h => h.Turma)
+            .WithMany()
+            .HasForeignKey(h => h.TurmaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<HorarioSemanal>()
+            .HasOne(h => h.Disciplina)
+            .WithMany()
+            .HasForeignKey(h => h.DisciplinaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<HorarioSemanal>()
+            .HasOne(h => h.Professor)
+            .WithMany()
+            .HasForeignKey(h => h.ProfessorId)
             .OnDelete(DeleteBehavior.SetNull);
     }
 }

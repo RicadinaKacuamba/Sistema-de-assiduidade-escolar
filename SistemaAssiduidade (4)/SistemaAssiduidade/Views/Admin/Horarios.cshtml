@@ -1,0 +1,183 @@
+@model IEnumerable<SistemaAssiduidade.Models.HorarioSemanal>
+@{
+    ViewData["Title"] = "Horários Semanais";
+    int? selectedTurmaId = ViewBag.TurmaId;
+    var selectedTurma = ViewBag.SelectedTurma as SistemaAssiduidade.Models.Turma;
+    string[] diasNomes = new[] { "", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado" };
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1><i class="bi bi-calendar-week me-2 text-primary"></i>Horários Semanais</h1>
+        <p>Gerencie a grade horária das disciplinas por turma.</p>
+    </div>
+    @if (selectedTurmaId.HasValue)
+    {
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalNovoHorario">
+            <i class="bi bi-plus-lg"></i> Novo Horário
+        </button>
+    }
+</div>
+
+<div class="card mb-4 shadow-sm border-0">
+    <div class="card-body bg-light p-4 rounded">
+        <form method="get" id="formSelecaoTurma" class="row align-items-center g-3">
+            <div class="col-md-8">
+                <label class="form-label fw-bold text-secondary">Selecione a Turma</label>
+                <select name="turmaId" asp-items="ViewBag.Turmas" class="form-select form-select-lg border-2" onchange="this.form.submit()">
+                    <option value="">— Selecione uma turma para gerenciar o horário —</option>
+                </select>
+            </div>
+            @if (selectedTurma != null)
+            {
+                <div class="col-md-4">
+                    <div class="p-2 border rounded bg-white mt-md-4">
+                        <div class="small text-muted">Turma Selecionada:</div>
+                        <div class="fw-bold text-dark">
+                            @(selectedTurma.Classe?.Nome) — @(selectedTurma.Curso?.Nome ?? "Ensino Geral") (@selectedTurma.Nome)
+                        </div>
+                    </div>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@if (!selectedTurmaId.HasValue)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-calendar4-week" style="font-size: 3.5rem; opacity: 0.3;"></i>
+            <h5 class="mt-3 fw-bold">Nenhuma Turma Selecionada</h5>
+            <p class="mb-0">Por favor, escolha uma turma no menu acima para gerenciar ou visualizar a agenda semanal de aulas.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @for (int dia = 1; dia <= 6; dia++)
+        {
+            var aulasDia = Model.Where(h => h.DiaSemana == dia).OrderBy(h => h.HoraInicio).ToList();
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header text-center py-2 fw-bold text-white" 
+                         style="background: linear-gradient(135deg, #1e293b, #334155); font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                        @diasNomes[dia]
+                    </div>
+                    <div class="card-body p-2 d-flex flex-column gap-2" style="background-color: #f8fafc; min-height: 380px;">
+                        @if (!aulasDia.Any())
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center py-5 text-muted border border-dashed rounded bg-white" 
+                                 style="font-size: 0.78rem; border-color: #cbd5e1 !important; border-width: 2px !important;">
+                                <i class="bi bi-calendar-x mb-1" style="font-size: 1.25rem; opacity: 0.5;"></i>
+                                <span>Sem aulas</span>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var h in aulasDia)
+                            {
+                                <div class="p-2 border rounded bg-white shadow-sm position-relative transition-all" 
+                                     style="border-left: 4px solid #3b82f6 !important; font-size: 0.78rem; border-radius: 8px;">
+                                    <div class="fw-bold text-dark text-truncate pe-3 mb-1" title="@h.Disciplina?.Nome">
+                                        @h.Disciplina?.Nome
+                                    </div>
+                                    <div class="text-primary mb-1 fw-semibold" style="font-size:0.75rem;">
+                                        <i class="bi bi-clock me-1"></i>@h.HoraInicio.ToString(@"hh\:mm") - @h.HoraFim.ToString(@"hh\:mm")
+                                    </div>
+                                    <div class="text-secondary text-truncate" style="font-size:0.72rem;" title="@(h.Professor?.Nome ?? "Sem professor")">
+                                        <i class="bi bi-person me-1"></i>@(h.Professor?.Nome ?? "Sem professor")
+                                    </div>
+                                    <form asp-action="ExcluirHorario" method="post" onsubmit="return confirm('Excluir este horário?')" class="position-absolute" style="top: 4px; right: 4px;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@h.Id" />
+                                        <input type="hidden" name="turmaId" value="@selectedTurmaId" />
+                                        <button type="submit" class="btn btn-link text-danger p-0" style="font-size: 0.8rem; text-decoration: none;" title="Remover Horário">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Modal Novo Horário -->
+    <div class="modal fade" id="modalNovoHorario" tabindex="-1" aria-labelledby="modalNovoHorarioLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white border-0">
+                    <h5 class="modal-title fw-bold" id="modalNovoHorarioLabel">
+                        <i class="bi bi-calendar-plus me-2"></i>Novo Horário Semanal
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <form asp-action="CriarHorario" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="turmaId" value="@selectedTurmaId" />
+                    
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Dia da Semana</label>
+                            <select name="diaSemana" class="form-select border-2" required>
+                                <option value="1">Segunda-feira</option>
+                                <option value="2">Terça-feira</option>
+                                <option value="3">Quarta-feira</option>
+                                <option value="4">Quinta-feira</option>
+                                <option value="5">Sexta-feira</option>
+                                <option value="6">Sábado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Disciplina</label>
+                            <select name="disciplinaId" asp-items="ViewBag.Disciplinas" class="form-select border-2" required>
+                                <option value="">— Selecione a disciplina —</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Professor Responsável</label>
+                            <select name="professorId" asp-items="ViewBag.Professores" class="form-select border-2">
+                                <option value="">— Selecione o professor (opcional) —</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary">Hora de Início</label>
+                                <input type="time" name="horaInicio" class="form-control border-2" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary">Hora de Fim</label>
+                                <input type="time" name="horaFim" class="form-control border-2" required />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer border-0 p-3 bg-light d-flex gap-2 justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i>Salvar Horário
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+    .transition-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    }
+</style>

@@ -75,7 +75,13 @@ else
                     <div class="card-body p-4">
                         <div class="d-flex align-items-start justify-content-between mb-3">
                             <div>
-                                <h5 class="fw-bold mb-1">@pt.Turma?.Curso?.Nome @pt.Turma?.Nome</h5>
+                                <h5 class="fw-bold mb-1">@pt.Turma?.Nome</h5>
+                                <div class="text-muted small mb-1">
+                                    <strong>Classe:</strong> @(pt.Turma?.Classe?.Nome ?? "—")
+                                </div>
+                                <div class="text-muted small mb-2">
+                                    <strong>Curso:</strong> @(pt.Turma?.Curso?.Nome ?? "—")
+                                </div>
                                 <span class="text-muted small">@totalAlunos aluno(s)</span>
                             </div>
                             @if (jaMarcada)

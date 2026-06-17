@@ -119,6 +119,10 @@
                        href="@Url.Action("Turmas","Admin")">
                         <i class="bi bi-collection"></i> Turmas
                     </a>
+                    <a class="nav-link @(action == "Horarios" && ctrl == "Admin" ? "active" : "")"
+                       href="@Url.Action("Horarios","Admin")">
+                        <i class="bi bi-calendar-week"></i> Horários
+                    </a>
                     <a class="nav-link @(action.Contains("Curso") ? "active" : "")"
                        href="@Url.Action("Cursos","Admin")">
                         <i class="bi bi-book"></i> Cursos

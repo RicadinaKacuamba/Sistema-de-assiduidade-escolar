@@ -19,6 +19,7 @@
             <thead>
                 <tr>
                     <th class="px-4 py-3">Turma</th>
+                    <th>Classe</th>
                     <th>Curso</th>
                     <th>Ano Letivo</th>
                     <th>Alunos</th>
@@ -35,8 +36,11 @@
                                 <div style="width:36px;height:36px;background:#fef3c7;border-radius:8px;display:flex;align-items:center;justify-content:center;">
                                     <i class="bi bi-collection" style="color:#d97706;"></i>
                                 </div>
-                                <span class="fw-bold">@turma.Curso?.Nome @turma.Nome</span>
+                                <span class="fw-bold">@turma.Nome</span>
                             </div>
+                        </td>
+                        <td class="align-middle fw-semibold">
+                            @(turma.Classe?.Nome ?? "—")
                         </td>
                         <td class="align-middle">
                             <span class="badge" style="background:#ede9fe;color:#7c3aed;">@(turma.Curso?.Nome ?? "—")</span>

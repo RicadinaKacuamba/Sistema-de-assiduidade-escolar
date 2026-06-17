@@ -28,10 +28,12 @@
 </div>
 
 @{
-    var gruposDias = Model.GroupBy(p => p.Data.Date).OrderByDescending(g => g.Key);
+    var grupos = Model.GroupBy(p => new { Data = p.Data.Date, p.TurmaId })
+                      .OrderByDescending(g => g.Key.Data)
+                      .ThenBy(g => g.First().Turma?.Nome);
 }
 
-@if (!gruposDias.Any())
+@if (!grupos.Any())
 {
     <div class="card">
         <div class="card-body text-center py-5 text-muted">
@@ -41,19 +43,35 @@
     </div>
 }
 
-@foreach (var dia in gruposDias)
+@foreach (var grupo in grupos)
 {
-    var presentes = dia.Count(p => p.Presente);
-    var faltas = dia.Count(p => !p.Presente);
-    var turma = dia.First().Turma;
+    var presentes = grupo.Count(p => p.Presente);
+    var faltas = grupo.Count(p => !p.Presente);
+    var turma = grupo.First().Turma;
 
     <div class="card mb-3">
         <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
             <div>
-                <h6 class="mb-0 fw-bold">
-                    @dia.Key.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))
+                <h6 class="mb-0 fw-bold text-primary">
+                    @grupo.Key.Data.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))
                 </h6>
-                <small class="text-muted">@turma?.Curso?.Nome @turma?.Nome</small>
+                <div class="mt-1">
+                    <span class="badge bg-secondary me-1">
+                        @if (turma?.Classe != null)
+                        {
+                            <span>@turma.Classe.Nome</span>
+                        }
+                    </span>
+                    @if (turma?.Curso != null)
+                    {
+                        <span class="badge text-white me-1" style="background-color: #7c3aed;">
+                            @turma.Curso.Nome
+                        </span>
+                    }
+                    <span class="badge bg-dark">
+                        Turma @(turma?.Nome ?? "—")
+                    </span>
+                </div>
             </div>
             <div class="d-flex gap-2">
                 <span class="badge badge-presente px-3 py-2 rounded-pill">
@@ -68,7 +86,7 @@
             </div>
         </div>
         @{
-            var faltosos = dia.Where(p => !p.Presente).ToList();
+            var faltosos = grupo.Where(p => !p.Presente).ToList();
         }
         @if (faltosos.Any())
         {

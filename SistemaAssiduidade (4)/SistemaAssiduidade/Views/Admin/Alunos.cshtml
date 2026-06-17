@@ -40,6 +40,7 @@
                 <tr>
                     <th class="px-4 py-3">Aluno</th>
                     <th>Matrícula</th>
+                    <th>Curso</th>
                     <th>Classe</th>
                     <th>Turma</th>
                     <th>Fingerprint</th>
@@ -66,6 +67,20 @@
                             </div>
                         </td>
                         <td class="align-middle"><code>@aluno.Matricula</code></td>
+                        <td class="align-middle">
+                            @if (aluno.Turma?.Curso != null)
+                            {
+                                <span class="badge" style="background:#ede9fe;color:#7c3aed;">@aluno.Turma.Curso.Nome</span>
+                            }
+                            else if (aluno.Classe?.Curso != null)
+                            {
+                                <span class="badge" style="background:#ede9fe;color:#7c3aed;">@aluno.Classe.Curso.Nome</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
                         <td class="align-middle">
                             @if (aluno.Classe != null)
                             {

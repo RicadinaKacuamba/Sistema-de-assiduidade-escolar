@@ -29,6 +29,7 @@ public class ProfessorController : Controller
 
         var turmasHoje = await _context.ProfessorTurmas
             .Include(pt => pt.Turma).ThenInclude(t => t!.Curso)
+            .Include(pt => pt.Turma).ThenInclude(t => t!.Classe)
             .Where(pt => pt.ProfessorId == professorId && pt.Data.Date == hoje)
             .ToListAsync();
 
@@ -166,6 +167,7 @@ public class ProfessorController : Controller
         var presencas = await _context.Presencas
             .Include(p => p.Aluno)
             .Include(p => p.Turma).ThenInclude(t => t!.Curso)
+            .Include(p => p.Turma).ThenInclude(t => t!.Classe)
             .Where(p => p.ProfessorId == professorId
                      && p.Data.Month == mesRef
                      && p.Data.Year == anoRef)

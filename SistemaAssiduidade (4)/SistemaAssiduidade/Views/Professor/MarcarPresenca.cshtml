@@ -101,12 +101,12 @@ else
                                     }
                                     else
                                     {
-                                        <div class="form-check form-switch d-flex justify-content-center">
+                                        <div class="form-check form-switch d-flex justify-content-center m-0">
                                             <input class="form-check-input presenca-check" type="checkbox"
                                                    name="presentesIds" value="@item.AlunoId"
-                                                   id="check_@item.AlunoId"
+                                                   id="pres_@item.AlunoId"
                                                    @(item.Presente ? "checked" : "")
-                                                   role="switch" style="width:2.5rem;height:1.25rem;" />
+                                                   style="cursor: pointer; width: 2.5em; height: 1.25em;" />
                                         </div>
                                     }
                                 </td>
@@ -147,7 +147,9 @@ else
 @section Scripts {
     <script>
         function marcarTodos(presente) {
-            document.querySelectorAll('.presenca-check').forEach(cb => cb.checked = presente);
+            document.querySelectorAll('.presenca-check').forEach(cb => {
+                cb.checked = presente;
+            });
         }
     </script>
 }
